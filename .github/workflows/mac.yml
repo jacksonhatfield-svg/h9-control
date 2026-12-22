@@ -21,3 +21,29 @@ jobs:
         run: |
           xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=12.0 Source/Probe.m \
             -framework Foundation -framework IOBluetooth -framework CoreBluetooth -o build/probe
+  apple-frontend:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with the Command Line Tools alone
+        run: |
+          export DEVELOPER_DIR=/Library/Developer/CommandLineTools
+          xcrun swiftc --version
+          bash Frontends/Apple/Run.command build
+      - name: Build with Xcode's SDK
+        if: ${{ !cancelled() }}
+        run: xcrun --show-sdk-version && bash Frontends/Apple/Run.command build
+      - name: Photograph every state
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          system_profiler SPDisplaysDataType | grep -i -A3 resolution || true
+          "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots"
+          ls -l snapshots
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: apple-frontend
+          path: snapshots
+          retention-days: 14
