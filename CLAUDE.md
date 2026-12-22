@@ -43,6 +43,7 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 ## Decisions
 
 - Main direction: the companion app B&O never made for the Mac.
+- The Mac centrepiece is a small, well-made panel opened from the menu bar. Design it with an established UI kit, so it doesn't look like generic AI-generated UI.
 - EQ is not a priority. Don't build an elaborate one.
 - The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
 - An iPhone app is a later possibility, not current scope.
@@ -52,7 +53,8 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 | Feature | Status |
 | --- | --- |
 | Exact battery level, with a low-battery warning | Ready to build |
-| Noise cancelling state | Needs a watch run to find the characteristic |
+| Menu bar panel | Agreed. Needs design |
+| Noise cancelling state | Needs a watch run. The owner can't switch it off while connected to the Mac, so try with audio on the iPhone |
 | Noise cancelling switch | Needs the state above, plus an observed write |
 | B&O listening modes as simple menu choices | Needs decoding. Low priority |
 | Battery history and time remaining | Follows battery level |
@@ -62,6 +64,6 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 
 ## Open questions
 
-- What is the centrepiece of the Mac interface?
+- Which UI kit, and which minimum macOS version?
 - What does "fun" mean here?
 - Is this for one pair of headphones or for other H9 owners too?

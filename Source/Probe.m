@@ -176,7 +176,7 @@ int main(int argc, const char *argv[]) {
             if(!device && [d.name.lowercaseString containsString:@"h9"]) device=d;
         }
         if(!device){ out(@"No paired H9s found. Select them once in H9 Control, then run this again."); return 1; }
-        if(![device isConnected]){ out(@"The H9s are paired but not connected. Connect them, then run this again."); return 1; }
+        if(!watching && ![device isConnected]){ out(@"The H9s are paired but not connected. Connect them, then run this again."); return 1; }
         address=plain(device.addressString); headsetName=device.name;
         if(!watching) classic(device);
         lowEnergy();
