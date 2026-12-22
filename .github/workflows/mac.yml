@@ -1,0 +1,23 @@
+name: Mac build
+on:
+  push:
+    paths: ["Source/**", "Resources/**", "Frontends/Apple/**", "*.command", ".github/workflows/mac.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sw_vers && xcodebuild -version && xcrun --show-sdk-version
+      - name: App
+        run: bash Build.command
+      - name: Probe
+        run: |
+          xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=12.0 Source/Probe.m \
+            -framework Foundation -framework IOBluetooth -framework CoreBluetooth -o build/probe
