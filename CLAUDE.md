@@ -7,7 +7,7 @@ A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the 
 - `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
 - `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
 - `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
-- `Frontends/`: two frontends being compared, with a shared brief. Both use sample data.
+- `Frontends/`: two frontends being compared, with a shared brief. Both use sample data. Open `Frontends/Smooth/preview.html`, or run `bash Frontends/Apple/Run.command` on a Mac.
 - `.github/workflows/mac.yml` compiles the Mac code on GitHub's runners.
 - `Design/`: interactive panel prototypes, one file per round. Keep earlier rounds for comparison.
 - `bash Build.command` tests, compiles, signs and reveals the app.
@@ -66,6 +66,8 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - An iPhone app is a later possibility, not current scope.
 
 ## Taste log
+
+Show first drafts as soon as they exist. The owner wants to look first, then critique and refine together.
 
 Round A1 (`Design/panel-a1.html`) was rejected as cheap. The owner disliked:
 

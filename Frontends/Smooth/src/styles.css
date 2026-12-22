@@ -1,0 +1,345 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Helvetica Neue is on every Mac. It is named weight by weight, because some
+   systems answer to the family name with a lookalike of their own. */
+@font-face {
+  font-family: "H9 Neue";
+  font-weight: 300;
+  src: local("HelveticaNeue-Light"), local("Helvetica Neue Light");
+}
+@font-face {
+  font-family: "H9 Neue";
+  font-weight: 400;
+  src: local("HelveticaNeue"), local("Helvetica Neue");
+}
+@font-face {
+  font-family: "H9 Neue";
+  font-weight: 500;
+  src: local("HelveticaNeue-Medium"), local("Helvetica Neue Medium");
+}
+
+/* Everywhere else, Inter Tight stands in, scaled so its x-height, ascent and
+   width sit close to Helvetica's. */
+@font-face {
+  font-family: "H9 Grotesk";
+  font-weight: 300;
+  src: url("@fontsource/inter-tight/files/inter-tight-latin-300-normal.woff2") format("woff2");
+  size-adjust: 98%;
+  ascent-override: 97%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "H9 Grotesk";
+  font-weight: 400;
+  src: url("@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2") format("woff2");
+  size-adjust: 98%;
+  ascent-override: 97%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "H9 Grotesk";
+  font-weight: 500;
+  src: url("@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2") format("woff2");
+  size-adjust: 98%;
+  ascent-override: 97%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@property --tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* The angle of the pearl sheen. It turns; the button does not. */
+@property --sheen {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 150deg;
+}
+
+/* ---------- Scale ---------- */
+@theme {
+  --font-sans: "H9 Neue", "H9 Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* Four sizes, no more. Light from 21px up, regular below. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-xs--letter-spacing: 0.012em;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-sm--letter-spacing: 0.008em;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.25rem;
+  --text-base--letter-spacing: 0.005em;
+  --text-lg: 1.375rem;
+  --text-lg--line-height: 1.75rem;
+  --text-lg--letter-spacing: -0.012em;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-3xl--letter-spacing: -0.028em;
+
+  --radius: 0.625rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* ---------- Colour. SmoothUI's role names, our values ---------- */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-track: var(--track);
+
+  /* `brand` is what SmoothUI fills an active control with. Here it is ink. */
+  --color-brand: var(--foreground);
+  --color-on-brand: var(--panel);
+  --color-success: var(--lamp);
+  --color-low: var(--low);
+
+  /* The well the latch keys sit in. */
+  --color-smooth-900: var(--well);
+  --color-smooth-100: var(--well);
+  --color-key-top: var(--key-top);
+  --color-key-face: var(--key-face);
+  --color-key-edge: var(--key-edge);
+
+  /* The only colour in the interface, taken from the artwork. */
+  --color-tint: var(--tint);
+  --color-glow: var(--glow);
+  --color-pearl: var(--pearl);
+  --color-on-pearl: var(--on-pearl);
+  --color-pearl-a: var(--pearl-a);
+  --color-pearl-b: var(--pearl-b);
+  --color-pearl-c: var(--pearl-c);
+
+  --shadow-panel: var(--panel-shadow);
+  --shadow-pearl: var(--pearl-shadow);
+  --shadow-key: var(--key-shadow);
+  --shadow-key-down: var(--key-shadow-down);
+  --shadow-well: var(--well-shadow);
+}
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.925 0.003 60);
+  --panel: oklch(0.975 0.002 60);
+  --card: oklch(0.992 0.0008 80);
+  --primary: oklch(0.955 0.0015 80);
+  --popover: oklch(0.995 0.0005 80);
+  --popover-foreground: oklch(0.2 0.002 80);
+  --foreground: oklch(0.2 0.002 80);
+  --muted: oklch(0.2 0.002 80 / 0.06);
+  --muted-foreground: oklch(0.47 0.003 80);
+  --border: oklch(0.2 0.002 80 / 0.09);
+  --input: oklch(0.2 0.002 80 / 0.16);
+  --track: oklch(0.2 0.002 80 / 0.14);
+  --ring: oklch(0.45 0.002 80);
+  --lamp: oklch(0.72 0.15 150);
+  --low: oklch(0.525 0.185 28);
+  --well: oklch(0.885 0.002 80);
+  --key-top: oklch(0.985 0.001 80);
+  --key-face: oklch(0.945 0.0015 80);
+  --key-edge: oklch(0.77 0.002 80);
+  --thumb: #fff;
+  --tint: oklch(0.6 calc(0.095 * var(--art-colour, 1)) var(--art-hue, 80));
+  --glow: color-mix(in oklch, var(--tint) 80%, transparent);
+  --pearl: oklch(0.985 0.001 80);
+  --on-pearl: oklch(1 0 0);
+  --pearl-a: color-mix(in oklab, var(--tint) 46%, white);
+  --pearl-b: oklch(0.99 0 0);
+  --pearl-c: color-mix(in oklab, var(--tint) 24%, oklch(0.86 0 0));
+  --panel-shadow:
+    0 0 0 0.5px oklch(0.2 0 0 / 0.16), 0 2px 6px oklch(0.2 0 0 / 0.05),
+    0 24px 64px -12px oklch(0.2 0 0 / 0.28);
+  --pearl-shadow:
+    0 0 0 0.5px oklch(0.2 0 0 / 0.16), 0 1px 2px oklch(0.2 0 0 / 0.1),
+    0 6px 16px -8px oklch(0.2 0 0 / 0.22);
+  --well-shadow: inset 0 1px 3px oklch(0.2 0 0 / 0.2), inset 0 0 0 0.5px oklch(0.2 0 0 / 0.1), 0 1px 0 oklch(1 0 0 / 0.8);
+  --key-shadow:
+    inset 0 1px 0 oklch(1 0 0), 0 0 0 0.5px oklch(0.2 0 0 / 0.18),
+    0 4px 0 0 var(--key-edge), 0 8px 10px oklch(0.2 0 0 / 0.22);
+  --key-shadow-down:
+    inset 0 1px 0 oklch(1 0 0 / 0.7), 0 0 0 0.5px oklch(0.2 0 0 / 0.18),
+    0 1px 0 0 var(--key-edge), 0 1px 3px oklch(0.2 0 0 / 0.2);
+  transition: --tint 300ms var(--ease-out);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.165 0.001 80);
+  --panel: oklch(0.225 0.0015 80);
+  --card: oklch(0.262 0.0015 80);
+  --primary: oklch(0.24 0.0015 80);
+  --popover: oklch(0.29 0.0015 80);
+  --popover-foreground: oklch(0.95 0.001 80);
+  --foreground: oklch(0.95 0.001 80);
+  --muted: oklch(1 0 0 / 0.08);
+  --muted-foreground: oklch(0.74 0.002 80);
+  --border: oklch(1 0 0 / 0.085);
+  --input: oklch(1 0 0 / 0.18);
+  --track: oklch(1 0 0 / 0.18);
+  --ring: oklch(0.8 0.002 80);
+  --lamp: oklch(0.8 0.16 150);
+  --low: oklch(0.71 0.16 28);
+  --well: oklch(0.155 0.001 80);
+  --key-top: oklch(0.36 0.0015 80);
+  --key-face: oklch(0.305 0.0015 80);
+  --key-edge: oklch(0.255 0.0015 80);
+  --tint: oklch(0.74 calc(0.085 * var(--art-colour, 1)) var(--art-hue, 80));
+  --pearl: oklch(0.31 0.0015 80);
+  --on-pearl: oklch(1 0 0 / 0.28);
+  --pearl-a: color-mix(in oklab, var(--tint) 62%, oklch(0.3 0 0));
+  --pearl-b: oklch(0.5 0 0);
+  --pearl-c: color-mix(in oklab, var(--tint) 22%, oklch(0.24 0 0));
+  --panel-shadow:
+    0 0 0 0.5px oklch(0 0 0 / 0.7), inset 0 0 0 0.5px oklch(1 0 0 / 0.16),
+    0 24px 72px -8px oklch(0 0 0 / 0.7);
+  --pearl-shadow:
+    0 0 0 0.5px oklch(0 0 0 / 0.5), 0 1px 2px oklch(0 0 0 / 0.3),
+    0 8px 18px -8px oklch(0 0 0 / 0.5);
+  --well-shadow: inset 0 2px 4px oklch(0 0 0 / 0.6), inset 0 0 0 0.5px oklch(0 0 0 / 0.5), 0 1px 0 oklch(1 0 0 / 0.07);
+  --key-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.14), 0 0 0 0.5px oklch(0 0 0 / 0.6),
+    0 4px 0 0 var(--key-edge), 0 8px 12px oklch(0 0 0 / 0.55);
+  --key-shadow-down:
+    inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 0 0.5px oklch(0 0 0 / 0.6),
+    0 1px 0 0 var(--key-edge), 0 1px 3px oklch(0 0 0 / 0.5);
+}
+
+/* ---------- SmoothUI's shared utilities ---------- */
+@utility focus-ring {
+  &:focus-visible {
+    @apply ring-2 ring-ring;
+  }
+}
+@utility state-transition {
+  @apply transition-[background-color,border-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none;
+}
+/* The island is always black, like the camera housing it grows from. */
+@utility overlay-surface {
+  --popover: oklch(0.1 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --foreground: oklch(0.97 0 0);
+  --muted: oklch(1 0 0 / 0.12);
+  --muted-foreground: oklch(0.74 0 0);
+  --track: oklch(1 0 0 / 0.22);
+  --border: transparent;
+  --ring: oklch(0.85 0 0);
+  --low: oklch(0.72 0.17 28);
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-foreground text-sm font-normal antialiased;
+    font-feature-settings: "tnum";
+    overflow-x: clip;
+  }
+  button {
+    @apply cursor-pointer;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--tint) 35%, transparent);
+  }
+}
+
+/* A line that is also a slider: volume and playback. */
+.line-slider {
+  --fill: var(--foreground);
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--fill), var(--fill)) 0 / var(--at) 100% no-repeat var(--track);
+  }
+  &::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--fill), var(--fill)) 0 / var(--at) 100% no-repeat var(--track);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--foreground);
+    box-shadow: 0 0 0 3px var(--card);
+    transform: scale(0);
+    transition: transform 150ms var(--ease-out);
+  }
+  &::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--foreground);
+    box-shadow: 0 0 0 3px var(--card);
+    transform: scale(0);
+    transition: transform 150ms var(--ease-out);
+  }
+  &:hover::-webkit-slider-thumb,
+  &:focus-visible::-webkit-slider-thumb,
+  &:active::-webkit-slider-thumb {
+    transform: scale(1);
+  }
+  &:hover::-moz-range-thumb,
+  &:focus-visible::-moz-range-thumb,
+  &:active::-moz-range-thumb {
+    transform: scale(1);
+  }
+  &:focus-visible {
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
