@@ -7,10 +7,12 @@ A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the 
 - `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
 - `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
 - `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
+- `Frontends/`: two frontends being compared, with a shared brief. Both use sample data.
+- `.github/workflows/mac.yml` compiles the Mac code on GitHub's runners.
 - `Design/`: interactive panel prototypes, one file per round. Keep earlier rounds for comparison.
 - `bash Build.command` tests, compiles, signs and reveals the app.
 - Test the portable code anywhere: `mkdir -p build && cc -std=c11 -Wall -Wextra Source/Test.c -o build/test && ./build/test`
-- The app and probe only build on a Mac. Bluetooth and audio changes are unverified until tried with the headphones. Say so when handing over.
+- The app, probe and SwiftUI frontend only build on a Mac. Bluetooth and audio changes are unverified until tried with the headphones. Say so when handing over.
 
 ## Hard rules
 
@@ -63,6 +65,19 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
 - An iPhone app is a later possibility, not current scope.
 
+## Taste log
+
+Round A1 (`Design/panel-a1.html`) was rejected as cheap. The owner disliked:
+
+- the grey-blue background
+- copy that explains a unit, such as "Battery, per cent"
+- the ruled radio dial, and by extension literal retro hi-fi pastiche
+- buttons spaced without care
+- sparse information areas that don't look intentional
+- heavy Helvetica. Try a light weight
+
+SmoothUI components the owner picked: content skeleton, dynamic island, glow hover cards, latch key, motion toggle and other toggles, pearl press, responsive combobox, and rolling text for now playing from Apple Music. Ripple mesh is parked as a possible visualiser.
+
 ## Possible features
 
 | Feature | Status |
@@ -73,13 +88,15 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 | Noise cancelling switch | Blocked until we observe the B&O app writing it. Check whether the app has this switch |
 | B&O listening modes as simple menu choices | Needs decoding. Low priority |
 | Battery history and time remaining | Follows battery level |
+| Now playing from Apple Music, with rolling text | Wanted. Prototype first |
+| Ripple mesh music visualiser | Parked |
 | Listening stats | Possible on the Mac alone. Not yet agreed |
 | Connect sounds or animation | Possible on the Mac alone. Not yet agreed |
 | iPhone companion with the tone matrix | Later |
 
 ## Open questions
 
-- Is `Design/panel-a1.html` the right direction? It proposes Helvetica Neue, which ships with macOS. Beoworld identifies the lettering on the Beomaster 1200 as Helvetica.
+- Which frontend wins: `Frontends/Smooth` or `Frontends/Apple`? See `Frontends/BRIEF.md`.
 - Which minimum macOS version? The custom look no longer depends on macOS 26.
 - What does "fun" mean here?
 - Is this for one pair of headphones or for other H9 owners too?
