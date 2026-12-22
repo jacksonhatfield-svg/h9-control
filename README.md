@@ -33,6 +33,10 @@ Pause playback before disconnecting, as sound may switch to the Mac speakers. Th
 
 Activity samples state about once a second, so brief drops may go unnoticed. It displays ten recent entries. **Copy Session Log** copies up to 120 events in chronological order. The log stays in memory until you quit. The app saves the selected Bluetooth address and shortcut and output preferences locally.
 
+## Headphone probe
+
+With the H9s connected, run `bash Probe.command`. It takes up to 90 seconds and lists the Bluetooth services, battery values and readable settings the headphones expose. It never writes to them. The report is saved to `build/h9-probe.txt`. The headphones' name, serial number and Bluetooth address are hidden where recognised, but check the report before sharing it.
+
 ## Tests
 
 The recovery state machine is portable C. Run its tests independently from the repository root with a C11 compiler.
