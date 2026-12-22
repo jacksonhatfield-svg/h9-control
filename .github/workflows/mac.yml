@@ -22,7 +22,12 @@ jobs:
           xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=12.0 Source/Probe.m \
             -framework Foundation -framework IOBluetooth -framework CoreBluetooth -o build/probe
   apple-frontend:
-    runs-on: macos-26
+    # Arm runners are sometimes scarce, so ask for more than one kind.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, xcode-27, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -53,6 +58,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: apple-frontend
+          name: apple-frontend-${{ matrix.runner }}
           path: snapshots
           retention-days: 14
