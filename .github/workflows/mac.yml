@@ -46,7 +46,7 @@ jobs:
           xcrun clang -fobjc-arc Frontends/Apple/Tools/VirtualDisplay.m -framework AppKit -o "$RUNNER_TEMP/display"
           "$RUNNER_TEMP/display" &
           sleep 4
-          "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots"
+          "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots" -AppleLocale en_GB
           kill %1 || true
           ls -l snapshots
       - name: Print the pictures as text

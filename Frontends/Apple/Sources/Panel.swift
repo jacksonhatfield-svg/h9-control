@@ -52,6 +52,7 @@ private struct MainScreen: View {
 
 private struct Header: View {
     @EnvironmentObject private var model: PanelModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isPresent: Bool { model.connection == .connected }
 
@@ -60,6 +61,7 @@ private struct Header: View {
             HeadphonesImage(device: model.device)
                 .frame(height: 144)
                 .opacity(isPresent ? 1 : 0.5)
+                .animation(reduceMotion ? nil : .smooth(duration: 0.5), value: isPresent)
                 .padding(.bottom, 12)
             Text(model.device)
                 .font(.title.weight(.light))
@@ -123,7 +125,7 @@ private struct Readouts: View {
                         symbol: "ear",
                         tint: nil,
                         value: model.noiseCancelling ? "On" : "Off",
-                        detail: "Swipe ear cup to change")
+                        detail: "Set on the ear cup")
                     .contentTransition(.opacity)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -170,7 +172,7 @@ private struct Reconnecting: View {
     var body: some View {
         Card {
             VStack(spacing: 8) {
-                InfoRow("Trying again") {
+                InfoRow("Reconnecting") {
                     Text("\(model.secondsLeft) seconds left")
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(model.secondsLeft)))
@@ -179,6 +181,8 @@ private struct Reconnecting: View {
                              total: Double(PanelModel.reconnectWindow))
                     .progressViewStyle(.linear)
                     .labelsHidden()
+                    // The bar reserves room for labels it doesn't have.
+                    .frame(height: 8)
             }
         }
     }
@@ -297,7 +301,7 @@ private struct NowPlaying: View {
         .labelsHidden()
         .controlSize(.small)
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(isWaiting ? .tertiary : .secondary)
         .help("Volume \(Int((model.volume * 100).rounded()))%")
         .accessibilityValue("\(Int((model.volume * 100).rounded()))%")
     }
@@ -319,30 +323,18 @@ private struct MainAction: View {
         }
     }
 
+    /// Plain system buttons: the panel is already glass, and glass on glass muddies both.
+    @ViewBuilder
     private func button(_ title: String, prominent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let button = Button(action: action) {
             Text(title).frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        .modifier(ActionStyle(prominent: prominent))
-    }
-}
-
-/// Liquid Glass where it exists, the standard bordered buttons where it doesn't.
-private struct ActionStyle: ViewModifier {
-    let prominent: Bool
-
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            if prominent {
-                content.buttonStyle(.glassProminent)
-            } else {
-                content.buttonStyle(.glass)
-            }
-        } else if prominent {
-            content.buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        if prominent {
+            button.buttonStyle(.borderedProminent)
         } else {
-            content.buttonStyle(.bordered)
+            button.buttonStyle(.bordered)
         }
     }
 }
@@ -361,7 +353,7 @@ private struct Footer: View {
         }
         .buttonStyle(.accessoryBar)
         // The bar buttons carry their own inset, so pull the words back to the margin.
-        .padding(.horizontal, -8)
+        .padding(.horizontal, -12)
     }
 }
 
@@ -418,7 +410,7 @@ struct ScreenTitle: View {
                 .keyboardShortcut(.cancelAction)
                 .help("Back")
                 .accessibilityLabel("Back")
-                .padding(.leading, -8)
+                .padding(.leading, -12)
             }
             .frame(height: 24)
     }

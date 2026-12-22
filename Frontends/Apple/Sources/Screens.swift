@@ -8,8 +8,8 @@ struct SettingsScreen: View {
             ScreenTitle(title: "Settings")
                 .padding(.bottom, 4)
             Card {
-                ControlRow("Headphones") {
-                    Picker("Headphones", selection: $model.device) {
+                ControlRow("Device") {
+                    Picker("Device", selection: $model.device) {
                         ForEach(model.devices, id: \.self) { Text($0) }
                     }
                     .pickerStyle(.menu)
@@ -62,6 +62,7 @@ private struct ControlRow<Control: View>: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .fixedSize()
             .accessibilityHidden(true)
             Spacer(minLength: 0)
             control

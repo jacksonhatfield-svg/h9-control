@@ -72,7 +72,7 @@ final class PanelModel: ObservableObject {
         switch connection {
         case .connected: return isLow ? "Connected, battery low" : "Connected"
         case .connecting: return "Connecting…"
-        case .reconnecting: return "Reconnecting…"
+        case .reconnecting: return "Connection dropped"
         case .disconnected: return handedOver ? "Handed over to iPhone" : "Not connected"
         }
     }

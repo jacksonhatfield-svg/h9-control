@@ -21,6 +21,8 @@ struct Snapshots {
         for screen in NSScreen.screens { print("SNAPSHOT display \(screen.frame) at \(screen.backingScaleFactor)x") }
         NSApp.activate(ignoringOtherApps: true)
         await pause(1.5)
+        let desktop = makeDesktop()
+        defer { desktop.close() }
 
         let preview = NSApp.windows.first { $0.title == "H9 Control Preview" }
         for appearance in [Appearance.light, .dark] {
@@ -81,6 +83,18 @@ struct Snapshots {
         await pause(0.8)
         capture(window, name: name, margin: 0)
         window.close()
+    }
+
+    /// A plain grey desktop, so nothing on the machine ends up in the pictures.
+    private func makeDesktop() -> NSWindow {
+        let sharpest = NSScreen.screens.max { $0.backingScaleFactor < $1.backingScaleFactor }
+        let window = NSWindow(contentRect: sharpest?.frame ?? .zero, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.backgroundColor = NSColor(name: nil) { appearance in
+            NSColor(white: appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? 0.22 : 0.84, alpha: 1)
+        }
+        window.orderFront(nil)
+        return window
     }
 
     /// The middle of the sharpest screen.
