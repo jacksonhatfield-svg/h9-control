@@ -18,6 +18,7 @@ struct Snapshots {
         setvbuf(stdout, nil, _IOLBF, 0)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         checkSymbols()
+        for screen in NSScreen.screens { print("SNAPSHOT display \(screen.frame) at \(screen.backingScaleFactor)x") }
         NSApp.activate(ignoringOtherApps: true)
         await pause(1.5)
 
@@ -26,7 +27,7 @@ struct Snapshots {
             appearance.apply()
             sample.show(.playing, ticking: false)
             if let preview {
-                preview.center()
+                place(preview)
                 preview.makeKeyAndOrderFront(nil)
                 await pause(1)
                 capture(preview, name: "window-\(appearance.rawValue.lowercased())", margin: 24)
@@ -75,11 +76,19 @@ struct Snapshots {
                                styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = view
-        window.center()
+        place(window)
         window.makeKeyAndOrderFront(nil)
         await pause(0.8)
         capture(window, name: name, margin: 0)
         window.close()
+    }
+
+    /// The middle of the sharpest screen.
+    private func place(_ window: NSWindow) {
+        guard let screen = NSScreen.screens.max(by: { $0.backingScaleFactor < $1.backingScaleFactor }) else { return }
+        let area = screen.visibleFrame
+        window.setFrameOrigin(NSPoint(x: (area.midX - window.frame.width / 2).rounded(),
+                                      y: (area.midY - window.frame.height / 2).rounded()))
     }
 
     /// Opens the actual menu bar item, the way a click would.

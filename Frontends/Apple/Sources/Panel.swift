@@ -58,7 +58,7 @@ private struct Header: View {
     var body: some View {
         VStack(spacing: 0) {
             HeadphonesImage(device: model.device)
-                .frame(height: 120)
+                .frame(height: 144)
                 .opacity(isPresent ? 1 : 0.5)
                 .padding(.bottom, 12)
             Text(model.device)
@@ -82,6 +82,7 @@ private struct Header: View {
 
 struct HeadphonesImage: View {
     let device: String
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let hero: NSImage? = Bundle.main.url(forResource: "h9-hero", withExtension: "png")
         .flatMap(NSImage.init(contentsOf:))
@@ -92,6 +93,8 @@ struct HeadphonesImage: View {
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()
+                // Black leather needs a little more light on a dark panel.
+                .brightness(colorScheme == .dark ? 0.08 : 0)
                 .accessibilityHidden(true)
         } else {
             Image(systemName: device.hasPrefix("AirPods") ? "airpodspro" : "headphones")

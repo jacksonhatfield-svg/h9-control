@@ -38,9 +38,18 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 5
         run: |
-          system_profiler SPDisplaysDataType | grep -i -A3 resolution || true
+          xcrun clang -fobjc-arc Frontends/Apple/Tools/VirtualDisplay.m -framework AppKit -o "$RUNNER_TEMP/display"
+          "$RUNNER_TEMP/display" &
+          sleep 4
           "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots"
+          kill %1 || true
           ls -l snapshots
+      - name: Print the pictures as text
+        if: ${{ !cancelled() }}
+        run: |
+          echo "PICTURES-BEGIN"
+          tar -cz -C snapshots . | base64 -b 4000
+          echo "PICTURES-END"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

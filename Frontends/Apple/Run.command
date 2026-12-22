@@ -15,7 +15,7 @@ cp Resources/Info.plist "$app/Contents/"
 cp ../../Resources/Headphones.icns "$app/Contents/Resources/"
 for image in ../Shared/h9-hero.png Resources/h9-hero.png; do
     if [[ -f "$image" ]]; then
-        cp "$image" "$app/Contents/Resources/h9-hero.png"
+        /usr/bin/sips --resampleHeight 800 "$image" --out "$app/Contents/Resources/h9-hero.png" >/dev/null
         break
     fi
 done
