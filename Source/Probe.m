@@ -3,8 +3,10 @@
 #import <Foundation/Foundation.h>
 #import <IOBluetooth/IOBluetooth.h>
 #import <CoreBluetooth/CoreBluetooth.h>
+#include <string.h>
 
 static NSString *address, *headsetName;
+static BOOL watching;
 
 static NSString *hex(NSData *data, BOOL reversed) {
     NSMutableString *s=[NSMutableString new];
@@ -43,6 +45,7 @@ static void spin(double seconds) {
 @property CBPeripheral *best;
 @property NSInteger bestSignal;
 @property BOOL connected;
+@property NSMutableDictionary<NSString*,NSString*> *seen;
 @end
 @implementation Probe
 -(void)centralManagerDidUpdateState:(CBCentralManager*)c {}
@@ -70,13 +73,14 @@ static void spin(double seconds) {
 -(void)peripheral:(CBPeripheral*)p didDiscoverServices:(NSError*)e {
     if(e) out(@"  Service discovery failed: %@",e.localizedDescription);
     for(CBService *s in p.services){
-        out(@"  service %@",s.UUID.UUIDString);
+        if(!watching) out(@"  service %@",s.UUID.UUIDString);
         [p discoverCharacteristics:nil forService:s];
     }
 }
 -(void)peripheral:(CBPeripheral*)p didDiscoverCharacteristicsForService:(CBService*)s error:(NSError*)e {
     for(CBCharacteristic *c in s.characteristics){
         NSMutableArray *can=[NSMutableArray new];
+        if(watching){ if(c.properties&CBCharacteristicPropertyRead) [p readValueForCharacteristic:c]; continue; }
         if(c.properties&CBCharacteristicPropertyRead) [can addObject:@"read"];
         if(c.properties&(CBCharacteristicPropertyWrite|CBCharacteristicPropertyWriteWithoutResponse)) [can addObject:@"write"];
         if(c.properties&(CBCharacteristicPropertyNotify|CBCharacteristicPropertyIndicate)) [can addObject:@"notify"];
@@ -88,7 +92,22 @@ static void spin(double seconds) {
     NSString *uuid=c.UUID.UUIDString;
     // System ID, serial number and device name identify the owner or the unit.
     BOOL personal=[@[@"2A23",@"2A25",@"2A00"] containsObject:uuid];
-    out(@"  value %@ = %@",uuid,e?e.localizedDescription:personal?@"(hidden: identifying)":show(c.value));
+    NSString *value=e?e.localizedDescription:personal?@"(hidden: identifying)":show(c.value);
+    if(!watching){ out(@"  value %@ = %@",uuid,value); return; }
+    NSString *old=self.seen[uuid];
+    if([old isEqualToString:value]) return;
+    self.seen[uuid]=value;
+    NSDateFormatter *clock=[NSDateFormatter new]; clock.dateFormat=@"HH:mm:ss";
+    out(@"  %@  %@ %@ = %@",[clock stringFromDate:[NSDate date]],old?@"CHANGED":@"start  ",uuid,value);
+}
+-(void)centralManager:(CBCentralManager*)c didDisconnectPeripheral:(CBPeripheral*)p error:(NSError*)e {
+    if(e) out(@"  Low Energy link dropped: %@",e.localizedDescription);
+    self.connected=NO;
+}
+-(void)readAll {
+    for(CBService *s in self.best.services)
+        for(CBCharacteristic *c in s.characteristics)
+            if(c.properties&CBCharacteristicPropertyRead) [self.best readValueForCharacteristic:c];
 }
 @end
 
@@ -121,7 +140,7 @@ static void classic(IOBluetoothDevice *d) {
 }
 static void lowEnergy(void) {
     out(@"\n[Bluetooth Low Energy]");
-    Probe *probe=[Probe new];
+    Probe *probe=[Probe new]; probe.seen=[NSMutableDictionary new];
     probe.central=[[CBCentralManager alloc] initWithDelegate:probe queue:nil];
     for(int i=0;i<60 && probe.central.state!=CBManagerStatePoweredOn;i++) spin(0.5);
     if(probe.central.state!=CBManagerStatePoweredOn){
@@ -140,10 +159,15 @@ static void lowEnergy(void) {
     [probe.central connectPeripheral:probe.best options:nil];
     spin(20);
     if(!probe.connected) out(@"  Couldn't connect within 20 seconds");
+    else if(watching){
+        out(@"  Watching for 3 minutes. Change one setting at a time, about 10 seconds apart.");
+        for(int i=0;i<90 && probe.connected;i++){ [probe readAll]; spin(2); }
+    }
     [probe.central cancelPeripheralConnection:probe.best]; spin(1);
 }
-int main(void) {
+int main(int argc, const char *argv[]) {
     @autoreleasepool {
+        watching=argc>1 && !strcmp(argv[1],"watch");
         out(@"H9 probe 1 on macOS %@",NSProcessInfo.processInfo.operatingSystemVersionString);
         NSString *saved=plain([[[NSUserDefaults alloc] initWithSuiteName:@"local.h9control.macos"] stringForKey:@"deviceAddress"]);
         IOBluetoothDevice *device=nil;
@@ -154,7 +178,7 @@ int main(void) {
         if(!device){ out(@"No paired H9s found. Select them once in H9 Control, then run this again."); return 1; }
         if(![device isConnected]){ out(@"The H9s are paired but not connected. Connect them, then run this again."); return 1; }
         address=plain(device.addressString); headsetName=device.name;
-        classic(device);
+        if(!watching) classic(device);
         lowEnergy();
         out(@"\nDone.");
     }

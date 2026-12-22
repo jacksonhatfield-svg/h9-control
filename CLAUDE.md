@@ -1,0 +1,67 @@
+# H9 Control
+
+A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the most useful and enjoyable companion these headphones can have on a Mac. Reliable reconnection is the foundation. This file records what we know, what we've agreed and which features could come next.
+
+## Working here
+
+- `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
+- `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
+- `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
+- `bash Build.command` tests, compiles, signs and reveals the app.
+- Test the portable code anywhere: `mkdir -p build && cc -std=c11 -Wall -Wextra Source/Test.c -o build/test && ./build/test`
+- The app and probe only build on a Mac. Bluetooth and audio changes are unverified until tried with the headphones. Say so when handing over.
+
+## Hard rules
+
+1. **Copy only.** Send the headphones only the kinds of command we have observed the B&O app sending, within the values we have observed. Never guess at a write.
+2. Never write to firmware, pairing or an unidentified characteristic.
+3. Keep Bluetooth addresses and serial numbers out of the repository, logs and reports.
+4. The probe stays read-only: no writes and no subscriptions.
+
+## What the headphones expose
+
+Read from one pair on macOS 27.0.1. Model `Beoplay H9`, hardware `HP15-MP-001`, firmware `5.0.1`. The Low Energy link opened and these values were readable while the Mac was connected for audio.
+
+| Service / characteristic | Access | Value seen | Meaning |
+| --- | --- | --- | --- |
+| `180F` / `2A19` | read, notify | `4d` | Battery, 77%. Standard characteristic |
+| `180A` / `2A24`, `2A26`, `2A27` | read | see above | Model, firmware, hardware |
+| `180A` / `2A25` | read | hidden | Serial number |
+| `FE89` / `773E4203-…` | read, write | 31 zero bytes | Unknown |
+| `FE89` / `7DD2F744-…` | read, write, notify | `01` | Unknown |
+| `FE89` / `44FA50B2-…` | read, write, notify | `4f` | Unknown |
+| `FE89` / `4446CF5F-…` | read, write, notify | `030001` | Unknown |
+| `FE89` / `95C09F26-…` | read, write | `1501` then zeros | Unknown |
+| `FE89` / `D5B5E4C2-…` | read, write, notify | `0000` | Unknown |
+| `FE89` / `FA302D24-…` | read, write, notify | `01` then zeros | Unknown |
+| `FE89` / `3BA91C2E-…` | read, write | hidden | Contains the Bluetooth address. Never write |
+
+`FE89` is the vendor service advertised by the headphones. Its reads needed no authentication; whether writes do is untested. macOS also reports battery through the private `batteryPercentSingle`, which read 70 when `2A19` read 77, so prefer `2A19`.
+
+The B&O iPhone app still controls this pair. It offers listening modes and a bright/warm, energetic/relaxed matrix.
+
+## Decisions
+
+- Main direction: the companion app B&O never made for the Mac.
+- EQ is not a priority. Don't build an elaborate one.
+- The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
+- An iPhone app is a later possibility, not current scope.
+
+## Possible features
+
+| Feature | Status |
+| --- | --- |
+| Exact battery level, with a low-battery warning | Ready to build |
+| Noise cancelling state | Needs a watch run to find the characteristic |
+| Noise cancelling switch | Needs the state above, plus an observed write |
+| B&O listening modes as simple menu choices | Needs decoding. Low priority |
+| Battery history and time remaining | Follows battery level |
+| Listening stats | Possible on the Mac alone. Not yet agreed |
+| Connect sounds or animation | Possible on the Mac alone. Not yet agreed |
+| iPhone companion with the tone matrix | Later |
+
+## Open questions
+
+- What is the centrepiece of the Mac interface?
+- What does "fun" mean here?
+- Is this for one pair of headphones or for other H9 owners too?

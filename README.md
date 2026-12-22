@@ -35,7 +35,7 @@ Activity samples state about once a second, so brief drops may go unnoticed. It 
 
 ## Headphone probe
 
-With the H9s connected, run `bash Probe.command`. It takes up to 90 seconds and lists the Bluetooth services, battery values and readable settings the headphones expose. It never writes to them. The report is saved to `build/h9-probe.txt`. The headphones' name, serial number and Bluetooth address are hidden where recognised, but check the report before sharing it.
+With the H9s connected, run `bash Probe.command`. It takes up to 90 seconds and lists the Bluetooth services, battery values and readable settings the headphones expose. It never writes to them. The report is saved to `build/h9-probe.txt`. Run `bash Probe.command watch` to see which values change for three minutes while you use the headphones; that report is saved to `build/h9-watch.txt`. The headphones' name, serial number and Bluetooth address are hidden where recognised, but check the report before sharing it.
 
 ## Tests
 
