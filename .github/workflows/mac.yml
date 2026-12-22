@@ -22,7 +22,7 @@ jobs:
           xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=12.0 Source/Probe.m \
             -framework Foundation -framework IOBluetooth -framework CoreBluetooth -o build/probe
   apple-frontend:
-    # macos-15-intel has an SDK older than Liquid Glass. The rest vary because Arm runners can be scarce.
+    # macos-15-intel has an SDK older than Liquid Glass, but no GPU to take pictures with. The rest vary because Arm runners can be scarce.
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: xcrun --show-sdk-version && bash Frontends/Apple/Run.command build
       - name: Photograph every state
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
         timeout-minutes: 5
         run: |
           xcrun clang -fobjc-arc Frontends/Apple/Tools/VirtualDisplay.m -framework AppKit -o "$RUNNER_TEMP/display"
@@ -50,13 +50,13 @@ jobs:
           kill %1 || true
           ls -l snapshots
       - name: Print the pictures as text
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
         run: |
           echo "PICTURES-BEGIN"
           tar -cz -C snapshots . | base64 -b 4000
           echo "PICTURES-END"
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
         with:
           name: apple-frontend-${{ matrix.runner }}
           path: snapshots
