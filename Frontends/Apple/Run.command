@@ -7,6 +7,10 @@ if ! /usr/bin/xcode-select -p >/dev/null 2>&1; then
     echo "Install Apple's Command Line Tools with xcode-select --install, then try again."
     exit 1
 fi
+sdk=$(/usr/bin/xcrun --show-sdk-version)
+if [[ "${sdk%%.*}" -lt 26 ]]; then
+    echo "Building with the macOS $sdk SDK. Controls will use Apple's older style until you update the Command Line Tools."
+fi
 app="$PWD/build/H9 Control Preview.app"
 /usr/bin/pkill -x H9ControlPreview 2>/dev/null || true
 rm -rf "$app"

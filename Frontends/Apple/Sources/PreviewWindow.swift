@@ -20,13 +20,22 @@ struct PreviewWindow: View {
 struct PanelChrome: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        // Glass needs the macOS 26 SDK to compile, so older Command Line Tools use a material.
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             content.glassEffect(.regular, in: shape)
         } else {
-            content
-                .background(.regularMaterial, in: shape)
-                .overlay(shape.strokeBorder(.separator))
+            material(content, in: shape)
         }
+        #else
+        material(content, in: shape)
+        #endif
+    }
+
+    private func material(_ content: Content, in shape: RoundedRectangle) -> some View {
+        content
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(.separator))
     }
 }
 
