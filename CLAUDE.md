@@ -7,6 +7,7 @@ A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the 
 - `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
 - `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
 - `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
+- `Design/`: interactive panel prototypes, one file per round. Keep earlier rounds for comparison.
 - `bash Build.command` tests, compiles, signs and reveals the app.
 - Test the portable code anywhere: `mkdir -p build && cc -std=c11 -Wall -Wextra Source/Test.c -o build/test && ./build/test`
 - The app and probe only build on a Mac. Bluetooth and audio changes are unverified until tried with the headphones. Say so when handing over.
@@ -55,7 +56,9 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 ## Decisions
 
 - Main direction: the companion app B&O never made for the Mac.
-- The Mac centrepiece is a small, well-made panel opened from the menu bar. Start from Apple's macOS 27 design kit and rework it to be more fun. It must not look like generic AI-generated UI.
+- The Mac centrepiece is a small, well-made panel opened from the menu bar. Use Apple's macOS 27 design kit for structure, menus and accessibility, with our own look on top. It must not look like generic AI-generated UI.
+- Design language: Swiss functionality meets bold Danish design and engineering, with callbacks to 1970s B&O such as the Beogram 3000. No character or mascot.
+- The owner likes the SmoothUI components (smoothui.dev). They are React, so recreate the motion natively instead of importing them. Keep interface motion under 0.3 seconds and respect Reduce Motion.
 - EQ is not a priority. Don't build an elaborate one.
 - The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
 - An iPhone app is a later possibility, not current scope.
@@ -76,6 +79,7 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 
 ## Open questions
 
-- How should Apple's kit be reworked, and is macOS 26 an acceptable minimum?
+- Is `Design/panel-a1.html` the right direction? It proposes Helvetica Neue, which ships with macOS. Beoworld identifies the lettering on the Beomaster 1200 as Helvetica.
+- Which minimum macOS version? The custom look no longer depends on macOS 26.
 - What does "fun" mean here?
 - Is this for one pair of headphones or for other H9 owners too?

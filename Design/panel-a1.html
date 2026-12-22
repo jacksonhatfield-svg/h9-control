@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H9 Control panel, round A1</title>
+<style>
+:root{--plate:#d5d8da;--ink:#121314;--soft:#50565a;--line:#a9aeb1;--slab:#121314;--on:#f3f4f4;--red:#e0301e;--desk:#8d979d;--ease:cubic-bezier(.22,1,.36,1)}
+.dark{--plate:#24272a;--ink:#f1f2f2;--soft:#a5abaf;--line:#454a4e;--slab:#0b0c0d;--desk:#3a4146}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--desk);color:var(--ink);font:500 13px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:0 16px 32px;transition:background .3s}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.bar{height:28px;margin:0 -16px 8px;padding:0 24px;background:#0002;color:#fff;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.bar i{width:5px;height:14px;border:1px solid #fff;position:relative}.bar i:after{content:"";position:absolute;inset:auto 0 0;height:var(--b,74%);background:#fff}
+.panel{width:min(456px,100%);margin:0 auto;background:var(--plate);border-radius:10px;overflow:hidden;box-shadow:0 18px 50px #0005,0 0 0 .5px #0006;transition:background .3s}
+.top{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}
+svg{display:block;width:100%;touch-action:none}
+.side{border-left:1px solid var(--line);padding:16px 14px 14px;display:flex;flex-direction:column}
+.name{font-weight:700;font-size:15px}
+.status{color:var(--soft);min-height:34px;margin-top:2px}
+.num{font-weight:700;font-size:84px;line-height:.8;letter-spacing:-.055em;margin:auto 0 0 -5px;display:flex;height:.8em;overflow:hidden;font-variant-numeric:tabular-nums}
+.num span{display:block;transition:transform .5s var(--ease);height:8em;line-height:.8}
+.num b{display:block;height:.8em}
+.cap{color:var(--soft);margin-top:8px}
+.nc{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;display:flex;justify-content:space-between}
+.nc b{font-weight:700}
+.keys{background:var(--slab);color:var(--on);display:grid;grid-template-columns:1.42fr 1fr}
+.keys button{padding:15px 16px;position:relative;font-weight:700;min-height:48px}
+.keys button+button{border-left:1px solid #3a3d40}
+.keys button:after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .25s var(--ease)}
+@media(hover:hover){.keys button:hover{background:#212427}}
+.keys button:active{background:#2c3034}
+.off .live{opacity:.25}.live{transition:opacity .3s}
+.off .cursor{transform:translateX(0)!important}
+.cursor{transition:transform .28s var(--ease)}.drag .cursor{transition:none}
+.hud{position:fixed;left:50%;top:44px;width:min(340px,calc(100% - 32px));background:#0b0c0d;color:#f3f4f4;border-radius:6px;padding:14px 16px 16px;display:flex;justify-content:space-between;font-weight:700;font-size:15px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:.25s var(--ease);z-index:2}
+.hud:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--red);transform:scaleX(0);transform-origin:left}
+.hud.show{opacity:1;transform:translate(-50%,0)}.hud.show:after{transform:scaleX(var(--c,.74));transition:transform .8s .15s var(--ease)}
+.lab{width:min(456px,100%);margin:28px auto 0;color:#fff}
+.lab p{max-width:52ch}.lab div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lab button{background:#0b0c0d;padding:11px 13px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important}}
+</style></head><body>
+<div class="bar"><i id="mini"></i><span>H9</span></div>
+<div class="hud" id="hud" role="status"><span>H9 connected</span><span>74%</span></div>
+<main class="panel" id="panel">
+ <div class="top">
+  <svg viewBox="0 0 264 276" id="dial" aria-label="Playback and volume">
+   <g id="scale" stroke="var(--ink)" fill="var(--ink)"></g>
+   <circle cx="132" cy="162" r="98" fill="#121314"/>
+   <g class="live"><g id="grooves" fill="none" stroke="#a9b0b4" stroke-width=".9"></g></g>
+   <g class="cursor" id="cursor"><path d="M34 36V260" stroke="var(--red)" stroke-width="1.5"/><path d="M28 30h12v12l-6 7-6-7z" fill="var(--red)"/></g>
+   <rect id="vol" x="20" y="8" width="224" height="50" fill="transparent" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" style="cursor:ew-resize"/>
+   <g id="play" role="button" tabindex="0" aria-label="Play or pause" style="cursor:pointer"><circle cx="132" cy="162" r="27" fill="var(--plate)"/><path id="glyph" fill="var(--ink)"/></g>
+  </svg>
+  <section class="side"><div class="name">Beoplay H9</div><div class="status" id="status" aria-live="polite"></div>
+   <div class="num live" id="num" role="img"></div><div class="cap" id="cap">Battery, per cent</div>
+   <div class="nc live"><span>Noise cancelling</span><b id="nc"></b></div></section>
+ </div>
+ <div class="keys"><button id="k1"></button><button id="k2">More</button></div>
+</main>
+<section class="lab"><p>Try the panel: drag the red cursor for volume, click the centre to play. These buttons stand in for the real headphones:</p>
+<div><button id="s1">Swipe noise cancelling</button><button id="s2">Drop connection</button><button id="s3">Drain battery</button><button id="s4">Light or dark</button></div></section>
+<script>
+const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let s={link:'on',nc:true,play:true,vol:46,bat:74},left=30,timer,amp=0,t=0;
+let h='';for(let i=0;i<=50;i++){const x=34+i*196/50,m=i%5==0;h+=`<path d="M${x} ${m?18:23}V28" stroke-width="${m?1.2:.7}"/>`}
+$('scale').innerHTML=h;
+const rings=[36,42,48,54,60,66,72,78,84,90].map(r=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');$('grooves').append(p);return[r,p]});
+function grooves(){for(const[r,p]of rings){let d='';for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,w=amp*(Math.sin(a*9+t*2+r)+.8*Math.sin(a*17-t*3+r*2)+.5*Math.sin(a*5+t)),q=r+w;d+=(i?'L':'M')+(132+q*Math.cos(a)).toFixed(2)+' '+(162+q*Math.sin(a)).toFixed(2)}p.setAttribute('d',d+'Z')}}
+function frame(){const goal=s.link=='on'&&!s.nc?1.5:0,moving=Math.abs(goal-amp)>.004;if(moving||amp>.01){amp+=(goal-amp)*(still?1:.09);if(!still)t+=.03;grooves();}requestAnimationFrame(frame)}
+$('num').innerHTML='<span></span><span></span>'.replace(/<span>/g,'<span>'+[...'0123456789'].map(n=>`<b>${n}</b>`).join(''));
+function paint(){const on=s.link=='on';$('panel').classList.toggle('off',!on);
+ $('status').textContent=on?(s.play?'Playing from this Mac':'Connected to this Mac'):s.link=='try'?`Reconnecting, ${left} seconds left`:'Not connected';
+ [...$('num').children].forEach((e,i)=>e.style.transform=`translateY(${-.8*+String(s.bat).padStart(2,'0')[i]}em)`);
+ $('num').setAttribute('aria-label',s.bat+' per cent');$('num').style.color=s.bat<=15?'var(--red)':'';
+ $('cap').textContent=on?(s.bat<=15?'Battery low':'Battery, per cent'):'Battery when last seen';
+ $('nc').textContent=s.nc?'On':'Off';$('mini').style.setProperty('--b',s.bat+'%');
+ $('cursor').style.transform=`translateX(${s.vol*1.96}px)`;$('vol').setAttribute('aria-valuenow',Math.round(s.vol));
+ $('glyph').setAttribute('d',s.play&&on?'M124 152h5v20h-5zM135 152h5v20h-5z':'M126 151l16 11-16 11z');
+ $('k1').textContent=on?'Disconnect for iPhone':s.link=='try'?'Stop trying':'Reconnect';$('k1').style.setProperty('--p',s.link=='try'?left/30:0);
+ $('s2').textContent=on?'Drop connection':'Switch headphones on'}
+function hud(){const e=$('hud');e.lastElementChild.textContent=s.bat+'%';e.style.setProperty('--c',s.bat/100);e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
+function link(v){clearInterval(timer);s.link=v;if(v=='on')hud();if(v=='try'){left=30;timer=setInterval(()=>{if(--left<=0)link('off');paint()},1000)}paint()}
+function setVol(e){const r=$('dial').getBoundingClientRect();s.vol=Math.max(0,Math.min(100,((e.clientX-r.left)/r.width*264-34)/1.96));paint()}
+$('vol').onpointerdown=e=>{if(s.link!='on')return;$('vol').setPointerCapture(e.pointerId);$('panel').classList.add('drag');setVol(e)};
+$('vol').onpointermove=e=>{if($('panel').classList.contains('drag'))setVol(e)};
+$('vol').onpointerup=$('vol').onpointercancel=()=>$('panel').classList.remove('drag');
+$('vol').onkeydown=e=>{const d={ArrowLeft:-4,ArrowDown:-4,ArrowRight:4,ArrowUp:4}[e.key];if(d&&s.link=='on'){e.preventDefault();s.vol=Math.max(0,Math.min(100,s.vol+d));paint()}};
+const play=()=>{if(s.link=='on'){s.play=!s.play;paint()}};$('play').onclick=play;$('play').onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();play()}};
+$('k1').onclick=()=>link(s.link=='off'?'try':'off');
+$('s1').onclick=()=>{if(s.link=='on'){s.nc=!s.nc;paint()}};$('s2').onclick=()=>link(s.link=='on'?'try':'on');
+$('s3').onclick=()=>{s.bat=s.bat<=15?74:s.bat>40?38:12;paint()};$('s4').onclick=()=>document.body.classList.toggle('dark');
+grooves();paint();frame();
+</script></body></html>
