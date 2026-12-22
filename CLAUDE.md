@@ -7,7 +7,7 @@ A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the 
 - `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
 - `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
 - `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
-- `Frontends/`: two frontends being compared, with a shared brief. Both use sample data. Open `Frontends/Smooth/preview.html`, or run `bash Frontends/Apple/Run.command` on a Mac.
+- `Frontends/`: the chosen Smooth prototype and the Apple alternative, with a shared brief. Both use sample data. Open `Frontends/Smooth/preview.html`, or run `bash Frontends/Apple/Run.command` on a Mac.
 - `.github/workflows/mac.yml` compiles the Mac code on GitHub's runners.
 - `Design/`: interactive panel prototypes, one file per round. Keep earlier rounds for comparison.
 - `bash Build.command` tests, compiles, signs and reveals the app.
@@ -61,6 +61,7 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - The Mac centrepiece is a small, well-made panel opened from the menu bar. Use Apple's macOS 27 design kit for structure, menus and accessibility, with our own look on top. It must not look like generic AI-generated UI.
 - Design language: Swiss functionality meets bold Danish design and engineering, with callbacks to 1970s B&O such as the Beogram 3000. No character or mascot.
 - The owner likes the SmoothUI components (smoothui.dev). They are React, so recreate the motion natively instead of importing them. Keep interface motion under 0.3 seconds and respect Reduce Motion.
+- The Smooth frontend is the chosen direction, with changes to come. `Frontends/Apple` stays for reference; don't develop it further.
 - EQ is not a priority. Don't build an elaborate one.
 - The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
 - An iPhone app is a later possibility, not current scope.
@@ -98,7 +99,10 @@ SmoothUI components the owner picked: content skeleton, dynamic island, glow hov
 
 ## Open questions
 
-- Which frontend wins: `Frontends/Smooth` or `Frontends/Apple`? See `Frontends/BRIEF.md`.
+- What changes does the owner want to `Frontends/Smooth`? They have some in mind. Ask before editing.
+- How does the Smooth design become a Mac app? It is React: either rebuild it in SwiftUI or show it in a web view.
+- Does the rendered headphone match the owner's pair, and what colour is it? It was modelled in black without reference photos.
+- Does the B&O app have a noise cancelling switch, and does `01` mean on?
 - Which minimum macOS version? The custom look no longer depends on macOS 26.
 - What does "fun" mean here?
 - Is this for one pair of headphones or for other H9 owners too?
