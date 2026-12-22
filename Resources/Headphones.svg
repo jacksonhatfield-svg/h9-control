@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="shell" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#3d484c"/><stop offset="1" stop-color="#111719"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#b2afa7"/><stop offset=".2" stop-color="#fff8e8"/><stop offset=".65" stop-color="#c8c6bf"/><stop offset="1" stop-color="#8c9092"/></linearGradient>
+<linearGradient id="soft" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#f8f0df"/><stop offset="1" stop-color="#c9bda8"/></linearGradient>
+</defs>
+<rect x="88" y="94" width="848" height="848" rx="195" fill="#14191b"/>
+<rect x="90" y="85" width="844" height="844" rx="194" fill="url(#shell)" stroke="#566063" stroke-width="5"/>
+<path d="M230 600V497a282 282 0 0 1 564 0v103" stroke="#15191a" fill="none" stroke-width="56" stroke-linecap="round"/>
+<path d="M230 582V484a282 282 0 0 1 564 0v98" stroke="url(#metal)" fill="none" stroke-width="45" stroke-linecap="round"/>
+<path d="M282 321a282 282 0 0 1 460 0" stroke="url(#soft)" fill="none" stroke-width="70" stroke-linecap="round"/>
+<g id="ear" transform="rotate(-11 301 655)">
+<rect x="198" y="547" width="140" height="206" rx="65" fill="url(#metal)"/>
+<rect x="272" y="516" width="118" height="280" rx="54" fill="#1b2022" stroke="#1b2022" stroke-width="14"/>
+<rect x="272" y="516" width="118" height="280" rx="54" fill="url(#soft)"/>
+</g>
+<use href="#ear" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#ear" transform="translate(1024 0) scale(-1 1)"/>
+<circle cx="512" cy="650" r="38" fill="#99f3d1"/>
+</svg>
