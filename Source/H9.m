@@ -28,7 +28,7 @@ static NSString *audioString(AudioObjectID device, UInt32 prop) {
     if(AudioObjectGetPropertyData(device,&a,0,NULL,&size,&str)) return nil;
     return CFBridgingRelease(str);
 }
-static NSString *normal(NSString *s) {
+static NSString *plain(NSString *s) {
     return [[s.lowercaseString stringByReplacingOccurrencesOfString:@"-" withString:@""]
             stringByReplacingOccurrencesOfString:@":" withString:@""];
 }
@@ -39,7 +39,7 @@ static AudioDeviceID findOutput(IOBluetoothDevice *target) {
     if(AudioObjectGetPropertyDataSize(kAudioObjectSystemObject,&list,0,NULL,&size)||!size) return 0;
     AudioDeviceID *ids=malloc(size);
     if(!ids) return 0;
-    NSString *address=normal(target.addressString), *name=target.name.lowercaseString;
+    NSString *address=plain(target.addressString), *name=target.name.lowercaseString;
     AudioDeviceID match=0, fallback=0;
     unsigned matches=0;
     if(!AudioObjectGetPropertyData(kAudioObjectSystemObject,&list,0,NULL,&size,ids)){
@@ -48,7 +48,7 @@ static AudioDeviceID findOutput(IOBluetoothDevice *target) {
             if(kind!=kAudioDeviceTransportTypeBluetooth && kind!=kAudioDeviceTransportTypeBluetoothLE) continue;
             UInt32 bytes=0;
             if(AudioObjectGetPropertyDataSize(ids[i],&streams,0,NULL,&bytes)||!bytes) continue;
-            NSString *uid=normal(audioString(ids[i],kAudioDevicePropertyDeviceUID));
+            NSString *uid=plain(audioString(ids[i],kAudioDevicePropertyDeviceUID));
             if(address.length==12 && [uid containsString:address]) { match=ids[i]; break; }
             if(name.length && [audioString(ids[i],kAudioObjectPropertyName).lowercaseString isEqualToString:name]){
                 fallback=ids[i]; matches++;
@@ -270,7 +270,7 @@ static NSImage *symbol(NSString *name) {
         NSString *addr=d.addressString;
         if(!addr.length) continue;
         NSString *n=d.name?:@"Unnamed device";
-        if(saved.length?[normal(addr) isEqualToString:normal(saved)]:
+        if(saved.length?[plain(addr) isEqualToString:plain(saved)]:
             ([n.lowercaseString isEqualToString:@"beoplay h9"] || [n.lowercaseString isEqualToString:@"h9"])){
             choice=d; hits++;
         }
@@ -278,7 +278,7 @@ static NSImage *symbol(NSString *name) {
             NSString *tail=addr.length>=5?[addr substringFromIndex:addr.length-5]:addr;
             NSMenuItem *item=[self item:devices title:F(@"%@   ·   %@",n,tail) icon:nil action:@selector(choose:)];
             item.representedObject=d; item.enabled=!busy && !releasing;
-            item.state=[normal(addr) isEqualToString:normal(saved)];
+            item.state=[plain(addr) isEqualToString:plain(saved)];
         }
     }
     if(!busy && !releasing) [self adopt:hits==1?choice:nil];
@@ -598,7 +598,7 @@ static NSImage *symbol(NSString *name) {
 -(void)userContentController:(WKUserContentController*)controller didReceiveScriptMessage:(WKScriptMessage*)message {
     NSDictionary *body=message.body;
     if(![body isKindOfClass:[NSDictionary class]]) return;
-    NSString *type=body[@"type"], *key=body[@"key"];
+    NSString *type=body[@"type"], *which=body[@"key"];
     if(![type isKindOfClass:[NSString class]]) return;
     BOOL fromIsland=message.webView==islandView;
     if([type isEqualToString:@"ready"]){
@@ -620,27 +620,27 @@ static NSImage *symbol(NSString *name) {
         NSUInteger index=(NSUInteger)[body[@"value"] integerValue];
         if(index<paired.count && !busy && !releasing) [self adopt:paired[index]];
     }
-    else if([type isEqualToString:@"setting"] && [key isKindOfClass:[NSString class]]){
+    else if([type isEqualToString:@"setting"] && [which isKindOfClass:[NSString class]]){
         BOOL on=[body[@"on"] boolValue];
-        if([key isEqualToString:@"useForSound"]){ if(on!=autoRoute) [self toggleRoute:nil]; }
-        else if([key isEqualToString:@"recovery"]){ if(on!=(hotKey!=NULL) && handlerOK) [self toggleKey:nil]; }
-        else if([@[@"reconnect",@"pauseMusic",@"lowWarning",@"notices",@"aurora"] containsObject:key]){
-            [Defaults setBool:on forKey:F(@"s.%@",key)];
-            if([key isEqualToString:@"reconnect"] && !on) armed=NO;
+        if([which isEqualToString:@"useForSound"]){ if(on!=autoRoute) [self toggleRoute:nil]; }
+        else if([which isEqualToString:@"recovery"]){ if(on!=(hotKey!=NULL) && handlerOK) [self toggleKey:nil]; }
+        else if([@[@"reconnect",@"pauseMusic",@"lowWarning",@"notices",@"aurora"] containsObject:which]){
+            [Defaults setBool:on forKey:F(@"s.%@",which)];
+            if([which isEqualToString:@"reconnect"] && !on) armed=NO;
         }
     }
-    else if([type isEqualToString:@"option"] && [key isKindOfClass:[NSString class]]){
+    else if([type isEqualToString:@"option"] && [which isKindOfClass:[NSString class]]){
         id value=body[@"value"];
-        if([key isEqualToString:@"openAtLogin"]){
+        if([which isEqualToString:@"openAtLogin"]){
             if(@available(macOS 13.0,*)){
                 SMAppService *service=[SMAppService mainAppService];
                 if([value boolValue]) [service registerAndReturnError:nil]; else [service unregisterAndReturnError:nil];
             }
         }
-        else if([key isEqualToString:@"menuBarBattery"]) [Defaults setBool:[value boolValue] forKey:@"o.menuBarBattery"];
-        else if([key isEqualToString:@"appearance"] && [@[@"auto",@"light",@"dark"] containsObject:value]) [Defaults setObject:value forKey:@"o.appearance"];
-        else if([key isEqualToString:@"warnAt"] && [@[@10,@15,@20] containsObject:value]) [Defaults setInteger:[value integerValue] forKey:@"o.warnAt"];
-        else if([key isEqualToString:@"tryFor"] && [@[@15,@30,@60] containsObject:value]) [Defaults setInteger:[value integerValue] forKey:@"o.tryFor"];
+        else if([which isEqualToString:@"menuBarBattery"]) [Defaults setBool:[value boolValue] forKey:@"o.menuBarBattery"];
+        else if([which isEqualToString:@"appearance"] && [@[@"auto",@"light",@"dark"] containsObject:value]) [Defaults setObject:value forKey:@"o.appearance"];
+        else if([which isEqualToString:@"warnAt"] && [@[@10,@15,@20] containsObject:value]) [Defaults setInteger:[value integerValue] forKey:@"o.warnAt"];
+        else if([which isEqualToString:@"tryFor"] && [@[@15,@30,@60] containsObject:value]) [Defaults setInteger:[value integerValue] forKey:@"o.tryFor"];
     }
     [self paint]; [self push];
 }
