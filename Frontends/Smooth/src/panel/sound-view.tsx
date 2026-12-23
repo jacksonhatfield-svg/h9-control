@@ -5,20 +5,23 @@ import { cn } from "../smoothui/cn";
 import MotionSwitch from "../smoothui/components/motion-switch";
 import { Choice } from "./choice";
 import { spell } from "./part-handle";
-import { Stage } from "./stage";
 import { Terrain } from "./terrain";
+import { Tone, toneWords } from "./tone";
 import { ViewHeader } from "./view-header";
 
 const LOOKS = [
-  { label: "Stage", value: "stage" },
+  { label: "Tone", value: "tone" },
   { label: "Terrain", value: "terrain" },
 ] as const;
 
 export function SoundView() {
-  const { comparing, connected, look, pair, playing, setComparing, setLook, setSound, sound, track } = useStore();
+  const { comparing, connected, look, pair, playing, presets, removePreset, savePreset, setComparing, setLook, setSound, sound, track } =
+    useStore();
+  const [naming, setNaming] = useState<string | null>(null);
+  const points = [...STARTING_POINTS, ...presets];
   const [active, setActive] = useState<number | null>(null);
-  const start = STARTING_POINTS.find((point) => point.sound.every((value, part) => value === sound[part]));
-  const Look = look === "stage" ? Stage : Terrain;
+  const start = points.find((point) => point.sound.every((value, part) => value === sound[part]));
+  const Look = look === "tone" ? Tone : Terrain;
   const flat = sound.every((value) => value === 0);
 
   return (
@@ -37,8 +40,8 @@ export function SoundView() {
             <p className="text-muted-foreground">
               {comparing
                 ? "This is how it was recorded."
-                : look === "stage"
-                  ? "Bring a sound closer to hear more of it."
+                : look === "tone"
+                  ? "Move the disc to change the sound."
                   : "Raise a fader to hear more of a sound."}
             </p>
             {/* What the picture keeps time with. */}
@@ -48,6 +51,12 @@ export function SoundView() {
               </p>
             ) : null}
           </>
+        ) : look === "tone" ? (
+          toneWords(comparing ? [0, 0, 0, 0, 0] : sound).map((word) => (
+            <p className="font-light text-3xl" key={word}>
+              {word}
+            </p>
+          ))
         ) : (
           <>
             <p className="font-light text-3xl">{PARTS[active]}</p>
@@ -56,14 +65,65 @@ export function SoundView() {
         )}
       </div>
 
-      <div className="mx-6 mt-4">
+      <div className="mx-6 mt-4" data-slot="presets">
         <h2 className="text-muted-foreground text-xs">Start from</h2>
-        <Choice
-          label="Start from"
-          onChange={(label) => setSound(STARTING_POINTS.find((point) => point.label === label)?.sound ?? sound)}
-          options={STARTING_POINTS.map(({ label }) => ({ label, value: label }))}
-          value={start?.label ?? null}
-        />
+        {naming === null ? (
+          <div className="flex flex-wrap items-center gap-x-5">
+            <Choice
+              className="contents"
+              label="Start from"
+              onChange={(label) => setSound(points.find((point) => point.label === label)?.sound ?? sound)}
+              options={points.map(({ label }) => ({ label, value: label }))}
+              value={start?.label ?? null}
+            />
+            {/* A sound of your own can be kept; one you kept can be let go. */}
+            {start ? (
+              presets.includes(start) ? (
+                <button className="focus-ring state-transition ml-auto h-8 rounded-sm text-muted-foreground outline-none hover:text-foreground" onClick={() => removePreset(start.label)} type="button">
+                  Remove
+                </button>
+              ) : null
+            ) : (
+              <button className="focus-ring state-transition ml-auto h-8 rounded-sm outline-none" onClick={() => setNaming("")} type="button">
+                Save this sound
+              </button>
+            )}
+          </div>
+        ) : (
+          <form
+            className="flex h-8 items-center gap-5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const label = naming.trim();
+              if (label && !STARTING_POINTS.some((point) => point.label === label)) {
+                savePreset(label);
+                setNaming(null);
+              }
+            }}
+          >
+            <input
+              aria-label="Name this sound"
+              autoFocus
+              className="h-8 min-w-0 flex-1 border-input border-b bg-transparent outline-none placeholder:text-muted-foreground focus:border-foreground"
+              maxLength={18}
+              onChange={(event) => setNaming(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  setNaming(null);
+                }
+              }}
+              placeholder="Name this sound"
+              value={naming}
+            />
+            <button className="focus-ring state-transition h-8 rounded-sm text-muted-foreground outline-none hover:text-foreground" onClick={() => setNaming(null)} type="button">
+              Cancel
+            </button>
+            <button className="focus-ring h-8 rounded-sm outline-none disabled:opacity-45" disabled={!naming.trim()} type="submit">
+              Save
+            </button>
+          </form>
+        )}
       </div>
 
       <div className="mx-6 mt-auto mb-6 flex items-center justify-between">

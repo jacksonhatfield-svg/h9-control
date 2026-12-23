@@ -28,7 +28,7 @@ function Duration({ minutes }: { minutes: number }) {
   );
 }
 
-const FILL = ["bg-foreground", "bg-tint", "bg-tint/35"] as const;
+const FILL = ["bg-music", "bg-podcasts", "bg-other"] as const;
 const PLOT = 196;
 
 /** A week on this Mac. Point at a day, or choose it, to see that day alone. */

@@ -5,7 +5,8 @@ import { useStore } from "../data/store";
 
 const clamp = (value: number) => Math.min(REACH, Math.max(-REACH, Math.round(value)));
 
-export const spell = (value: number) => (value === 0 ? "0 dB" : `${value > 0 ? "+" : "−"}${Math.abs(value)} dB`);
+export const spell = (value: number) =>
+  value === 0 ? "0 dB" : `${value > 0 ? "+" : "−"}${Math.abs(Math.round(value * 10) / 10)} dB`;
 
 /**
  * One part of the music, as something to pick up. A slider to the keyboard and to

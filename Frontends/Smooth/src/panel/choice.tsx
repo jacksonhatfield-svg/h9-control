@@ -2,11 +2,13 @@ import { useId, useRef } from "react";
 
 /** A few words, one of them chosen. Radio buttons underneath, so arrow keys work. */
 export function Choice<Value extends string>({
+  className = "flex gap-5",
   label,
   onChange,
   options,
   value,
 }: {
+  className?: string;
   label: string;
   onChange: (value: Value) => void;
   options: readonly { label: string; value: Value }[];
@@ -15,7 +17,7 @@ export function Choice<Value extends string>({
   const name = useId();
   const pointed = useRef(false);
   return (
-    <fieldset className="flex gap-5" data-slot="choice">
+    <fieldset className={className} data-slot="choice">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label

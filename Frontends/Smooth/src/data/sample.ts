@@ -144,6 +144,18 @@ export const REACH = 6;
 
 export type Sound = readonly number[];
 
+/** The two axes of the Tone pad, and what each end is called. */
+export const TONE_WORDS = { bottom: "Relaxed", left: "Warm", right: "Bright", top: "Energetic" } as const;
+/**
+ * What one axis does to the five parts, at full travel. Across tilts the sound
+ * from low to high; up lifts both ends and eases the middle. They are at right
+ * angles, so a place on the pad is one sound and no other.
+ */
+export const TONE_SHAPES = [
+  [-1, -0.6, 0, 0.6, 1],
+  [1, 0.4, -0.6, 0.4, 1],
+] as const;
+
 export const AS_RECORDED: Sound = [0, 0, 0, 0, 0];
 export const STARTING_POINTS: readonly { label: string; sound: Sound }[] = [
   { label: "As recorded", sound: AS_RECORDED },

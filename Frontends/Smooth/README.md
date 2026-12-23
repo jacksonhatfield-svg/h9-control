@@ -6,7 +6,7 @@ The chosen direction for the H9 Control panel: SmoothUI components, light Helvet
 
 Open `preview.html`. It is one file and works offline.
 
-The list at the bottom left switches states and isn't part of the product. "Swipe the ear cup" stands in for the gesture that changes noise cancelling. Hover the black island to open it. Sound, Listening and Settings are along the bottom of the panel.
+The list at the bottom left switches states and isn't part of the product. "Swipe the ear cup" stands in for the gesture that changes noise cancelling. Hover the black island to open it. Sound, Listening and Settings are along the bottom of the panel. Sound opens on Tone, a pad with two axes; Terrain shows the same sound as five faders. Change the sound and "Save this sound" keeps it under a name, for that pair.
 
 These keys work while the panel is open: Space plays and pauses, the arrows skip and change the volume, H is the main button, S and L open Sound and Listening, and a comma opens Settings. Settings draws the rest, and its General list holds the ordinary options. On the Sound screen, hold C to hear the music as recorded.
 

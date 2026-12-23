@@ -28,7 +28,11 @@ const CONNECT_MS = 2400;
 const ISLAND_MS = 6000;
 
 export type View = "main" | "settings" | "sound" | "listening";
-export type SoundLook = "stage" | "terrain";
+export type SoundLook = "tone" | "terrain";
+export interface Preset {
+  label: string;
+  sound: Sound;
+}
 export type IslandEvent = "connected" | "reconnecting" | "low" | "iphone" | null;
 
 export interface Settings {
@@ -82,6 +86,10 @@ interface Store {
   sound: Sound;
   setSound: (sound: Sound) => void;
   setPart: (part: number, value: number) => void;
+  /** Sounds you have named, for the current pair. */
+  presets: readonly Preset[];
+  savePreset: (label: string) => void;
+  removePreset: (label: string) => void;
   /** While held, the music plays as recorded. */
   comparing: boolean;
   setComparing: (comparing: boolean) => void;
@@ -120,7 +128,7 @@ function readHash() {
         ? false
         : parts[0] === "" && window.matchMedia("(prefers-color-scheme: dark)").matches,
     view: (["settings", "sound", "listening"] as const).find((view) => parts.includes(view)) ?? ("main" as const),
-    look: parts.includes("terrain") ? ("terrain" as const) : ("stage" as const),
+    look: parts.includes("terrain") ? ("terrain" as const) : ("tone" as const),
     pair: parts.includes("airpods") ? ("airpods" as const) : ("h9" as const),
     track: Math.max(0, TRACKS.findIndex(({ id }) => parts.includes(id))),
   };
@@ -168,6 +176,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   });
   const [pairId, setPairId] = useState<PairId>(initial.pair);
   const [sounds, setSounds] = useState(SAVED_SOUND);
+  const [saved, setSaved] = useState<Record<PairId, readonly Preset[]>>({ airpods: [], h9: [] });
   const [comparing, setComparing] = useState(false);
   const [look, setLook] = useState<SoundLook>(initial.look);
   const [view, setView] = useState<View>(initial.view);
@@ -318,6 +327,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSound: (sound) => setSounds((all) => ({ ...all, [pairId]: sound })),
       setPart: (part, value) =>
         setSounds((all) => ({ ...all, [pairId]: all[pairId].map((old, index) => (index === part ? value : old)) })),
+      presets: saved[pairId],
+      savePreset: (label) =>
+        setSaved((all) => ({
+          ...all,
+          [pairId]: [...all[pairId].filter((one) => one.label !== label), { label, sound: sounds[pairId] }],
+        })),
+      removePreset: (label) => setSaved((all) => ({ ...all, [pairId]: all[pairId].filter((one) => one.label !== label) })),
       comparing,
       setComparing,
       look,
@@ -353,6 +369,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       pairId,
       charge,
       sounds,
+      saved,
       comparing,
       look,
       view,

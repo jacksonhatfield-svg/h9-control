@@ -127,6 +127,10 @@
   --color-brand: var(--foreground);
   --color-on-brand: var(--panel);
   --color-success: var(--lamp);
+  /* The Listening chart keeps its own colours, whatever is playing. */
+  --color-music: var(--music);
+  --color-podcasts: var(--podcasts);
+  --color-other: var(--other);
   --color-low: var(--low);
 
   /* The well the latch keys sit in. */
@@ -174,6 +178,9 @@
   --ring: oklch(0.45 0.002 80);
   --lamp: oklch(0.72 0.21 148);
   --lamp-wait: oklch(0.76 0.17 68);
+  --music: oklch(0.66 0.21 32);
+  --podcasts: oklch(0.58 0.17 255);
+  --other: oklch(0.83 0.15 88);
   --low: oklch(0.525 0.185 28);
   --well: oklch(0.885 0.002 80);
   --key-top: oklch(0.985 0.001 80);
@@ -231,6 +238,9 @@
   --ring: oklch(0.8 0.002 80);
   --lamp: oklch(0.82 0.21 148);
   --lamp-wait: oklch(0.82 0.16 72);
+  --music: oklch(0.71 0.19 34);
+  --podcasts: oklch(0.68 0.15 255);
+  --other: oklch(0.86 0.14 88);
   --low: oklch(0.71 0.16 28);
   --well: oklch(0.155 0.001 80);
   --key-top: oklch(0.36 0.0015 80);
@@ -357,6 +367,15 @@
     opacity: 0.6;
     transform: scale(1.35);
   }
+}
+
+/* The Tone pad: a dot at every tenth, and the light the music throws under the puck. */
+.tone-grid {
+  background: radial-gradient(circle, var(--input) 0 0.75px, transparent 1.25px) center / 30.8px 30.8px;
+  mask-image: radial-gradient(circle at center, #000 30%, transparent 78%);
+}
+.tone-light {
+  background: radial-gradient(circle, var(--tint) 0, color-mix(in oklab, var(--tint) 45%, transparent) 38%, transparent 70%);
 }
 
 /* A fader cap stands a little proud of the chart. */

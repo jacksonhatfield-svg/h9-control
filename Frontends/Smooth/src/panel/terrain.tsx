@@ -3,7 +3,7 @@ import { cn } from "../smoothui/cn";
 import { PARTS, REACH } from "../data/sample";
 import { PartHandle } from "./part-handle";
 import { levelsAt, useSoundLoop } from "./sound-loop";
-import { FIELD } from "./stage";
+import { FIELD } from "./tone";
 
 const ROWS = 28;
 const COLUMNS = 104;

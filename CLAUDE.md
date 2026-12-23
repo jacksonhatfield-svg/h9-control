@@ -64,7 +64,7 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - The Smooth frontend is the chosen direction, with changes to come. `Frontends/Apple` stays for reference; don't develop it further.
 - EQ runs on the Mac, never on the headphones. It has five named parts, not frequencies, and each pair keeps its own sound.
 - Supported pairs: Beoplay H9 and first-generation AirPods Pro.
-- The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
+- The Sound screen opens on Tone: a pad with two axes, warm to bright and relaxed to energetic, like B&O's matrix. It replaced Stage in round 4. Terrain shows the same sound as five faders. A sound can be saved under a name, for each pair.
 - An iPhone app is a later possibility, not current scope.
 
 ## Taste log
@@ -106,7 +106,12 @@ Round 3 of Smooth. The owner said, and this round changed:
 
 Also fixed in the audit: the Listening chart and facts now sit on plates, so nothing small rests on the aurora; the drawn keyboard lines up with the cards; the three places at the foot of the panel are centred on thirds.
 
-The owner plans to scan the headphones with Polycam. Ask for a GLB with textures in `Frontends/Shared/`. Use it to re-render the hero, side and top images with `render.py`, and to correct the model's shape and colour.
+Round 4 of Smooth. The owner approved round 3 and asked for two changes before the build:
+
+- Stage becomes a normal two-axis, four-quarter EQ pad where presets can be saved. Done as Tone. Each place on the pad is one sound; a sound made on the faders shows at its nearest place
+- the Music bars on Listening must not be black, and should be more colourful. The chart now has three fixed colours (red, blue, yellow) that don't change with the track
+
+The owner may scan the headphones with Polycam later; it is not part of this round. Ask for a GLB with textures in `Frontends/Shared/`. Use it to re-render the hero, side and top images with `render.py`, and to correct the model's shape and colour.
 
 ## Possible features
 
@@ -120,7 +125,7 @@ The owner plans to scan the headphones with Polycam. Ask for a GLB with textures
 | Battery history and time remaining | Follows battery level |
 | Now playing from Apple Music, with rolling text | Wanted. Prototype first |
 | Ripple mesh music visualiser | Parked |
-| Mac EQ, as Stage and Terrain | Prototyped. Needs Apple's audio taps (macOS 14.2 or later) |
+| Mac EQ, as Tone and Terrain, with saved sounds | Prototyped. Needs Apple's audio taps (macOS 14.2 or later) |
 | Sound pictures in time with the song | Prototyped with sample tempos. Apple Music only gives a tempo when the track's own data has one, so count beats from the audio tap instead |
 | Ordinary settings: open at login, menu bar battery, appearance, warning level, retry time | Prototyped. The warning level and retry time are not wired to the sample states |
 | Listening stats | Prototyped. Counts this Mac only |
@@ -132,7 +137,6 @@ The owner plans to scan the headphones with Polycam. Ask for a GLB with textures
 
 ## Open questions
 
-- Stage or Terrain, or both?
 - What should the Sound starting points be?
 - "General" or "Settings" for the third list in Settings?
 - How does the Smooth design become a Mac app? It is React: either rebuild it in SwiftUI or show it in a web view.
