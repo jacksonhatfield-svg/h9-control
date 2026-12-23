@@ -1,7 +1,7 @@
 name: Mac build
 on:
   push:
-    paths: ["Source/**", "Resources/**", "Frontends/Apple/**", "Frontends/Smooth/preview.html", "*.command", ".github/workflows/mac.yml"]
+    paths: ["Source/**", "Resources/**", "Frontends/Smooth/preview.html", "*.command", ".github/workflows/mac.yml"]
 permissions:
   contents: read
 concurrency:
@@ -9,11 +9,11 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    # No macos-26 runner came within 15 minutes on 23 December; xcode-27 and macos-15-intel start at once.
+    # Arm runners often never arrive, and a job nobody takes in 15 minutes is cancelled. The Intel ones start.
     strategy:
       fail-fast: false
       matrix:
-        runner: [xcode-27, macos-15-intel]
+        runner: [macos-26-intel, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -26,43 +26,3 @@ jobs:
         run: |
           xcrun clang -fobjc-arc -Wall -Wextra -Wno-unused-parameter -mmacosx-version-min=12.0 Source/Probe.m \
             -framework Foundation -framework IOBluetooth -framework CoreBluetooth -o build/probe
-  apple-frontend:
-    # macos-15-intel has an SDK older than Liquid Glass, but no GPU to take pictures with. The rest vary because Arm runners can be scarce.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15-intel, macos-26, xcode-27, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build with the Command Line Tools alone
-        run: |
-          export DEVELOPER_DIR=/Library/Developer/CommandLineTools
-          xcrun swiftc --version
-          bash Frontends/Apple/Run.command build
-      - name: Build with Xcode's SDK
-        if: ${{ !cancelled() }}
-        run: xcrun --show-sdk-version && bash Frontends/Apple/Run.command build
-      - name: Photograph every state
-        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
-        timeout-minutes: 5
-        run: |
-          xcrun clang -fobjc-arc Frontends/Apple/Tools/VirtualDisplay.m -framework AppKit -o "$RUNNER_TEMP/display"
-          "$RUNNER_TEMP/display" &
-          sleep 4
-          "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots" -AppleLocale en_GB
-          kill %1 || true
-          ls -l snapshots
-      - name: Print the pictures as text
-        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
-        run: |
-          echo "PICTURES-BEGIN"
-          tar -cz -C snapshots . | base64 -b 4000
-          echo "PICTURES-END"
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
-        with:
-          name: apple-frontend-${{ matrix.runner }}
-          path: snapshots
-          retention-days: 14

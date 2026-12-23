@@ -1,0 +1,52 @@
+name: Apple frontend
+# Kept for reference and no longer developed, so it only runs when its own files change.
+# It used to share a workflow with the app and take the few Mac runners first.
+on:
+  push:
+    paths: ["Frontends/Apple/**", ".github/workflows/apple-frontend.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: apple-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apple-frontend:
+    # macos-15-intel has an SDK older than Liquid Glass, but no GPU to take pictures with. The rest vary because Arm runners can be scarce.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26, xcode-27, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with the Command Line Tools alone
+        run: |
+          export DEVELOPER_DIR=/Library/Developer/CommandLineTools
+          xcrun swiftc --version
+          bash Frontends/Apple/Run.command build
+      - name: Build with Xcode's SDK
+        if: ${{ !cancelled() }}
+        run: xcrun --show-sdk-version && bash Frontends/Apple/Run.command build
+      - name: Photograph every state
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
+        timeout-minutes: 5
+        run: |
+          xcrun clang -fobjc-arc Frontends/Apple/Tools/VirtualDisplay.m -framework AppKit -o "$RUNNER_TEMP/display"
+          "$RUNNER_TEMP/display" &
+          sleep 4
+          "Frontends/Apple/build/H9 Control Preview.app/Contents/MacOS/H9ControlPreview" --snapshots "$PWD/snapshots" -AppleLocale en_GB
+          kill %1 || true
+          ls -l snapshots
+      - name: Print the pictures as text
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
+        run: |
+          echo "PICTURES-BEGIN"
+          tar -cz -C snapshots . | base64 -b 4000
+          echo "PICTURES-END"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && matrix.runner != 'macos-15-intel' }}
+        with:
+          name: apple-frontend-${{ matrix.runner }}
+          path: snapshots
+          retention-days: 14
