@@ -1,5 +1,5 @@
 import { PresenceContext } from "motion/react";
-import { type CSSProperties, type Ref, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { cn } from "../smoothui/cn";
 import ContentSkeleton from "../smoothui/components/content-skeleton";
 import MotionSwitch from "../smoothui/components/motion-switch";
@@ -152,7 +152,7 @@ export function Activity({ rows }: { rows: number }) {
   );
 }
 
-export function NowPlaying({ ref }: { ref?: Ref<HTMLElement> }) {
+export function NowPlaying() {
   const { scene } = useStore();
   const off = scene === "off";
   return (
@@ -160,7 +160,6 @@ export function NowPlaying({ ref }: { ref?: Ref<HTMLElement> }) {
       aria-label={off ? "Activity" : "Now playing"}
       className="col-span-2 h-[164px] bg-card"
       data-slot="now-playing"
-      ref={ref}
     >
       <MotionSwitch preset="skeleton" scene={off ? "activity" : "player"}>
         {off ? (

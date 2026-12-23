@@ -5,7 +5,7 @@ import { HeadphonesGlyph } from "../panel/glyphs";
 const MENUS = ["File", "Edit", "Song", "View", "Controls", "Window", "Help"];
 
 export function MenuBar() {
-  const { battery, connected, open, scene, setOpen } = useStore();
+  const { battery, connected, open, pair, scene, setOpen } = useStore();
   return (
     <div className="fixed inset-x-0 top-0 z-20 flex h-8 items-center justify-between bg-panel/70 px-4 text-[13px] backdrop-blur-xl" data-slot="menu-bar">
       <div aria-hidden="true" className="flex gap-5 max-lg:hidden">
@@ -18,7 +18,7 @@ export function MenuBar() {
         <button
           aria-controls="h9-panel"
           aria-expanded={open}
-          aria-label={connected ? `H9, battery ${battery}%` : "H9, not connected"}
+          aria-label={connected ? `${pair.label}, battery ${battery}%` : `${pair.label}, not connected`}
           className={cn(
             "focus-ring state-transition flex h-6 items-center gap-1.5 rounded-md px-2 outline-none hover:bg-muted",
             open && "bg-muted"

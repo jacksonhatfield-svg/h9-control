@@ -7,7 +7,7 @@ const item =
 
 /** For whoever is reviewing. Not part of the product. */
 export function PreviewControls() {
-  const { connected, dark, replay, scene, setDark, setScene, swipe } = useStore();
+  const { connected, dark, pair, replay, scene, setDark, setScene, swipe } = useStore();
   return (
     <aside aria-label="Preview controls" className="text-muted-foreground text-sm" data-slot="preview-controls">
       <fieldset>
@@ -27,7 +27,7 @@ export function PreviewControls() {
       </fieldset>
       <div className="mt-6 flex flex-col items-start max-lg:mt-2 max-lg:flex-row max-lg:flex-wrap max-lg:gap-x-5">
         <button className={cn(item, "disabled:cursor-default disabled:opacity-45 disabled:hover:text-inherit")} disabled={!connected} onClick={swipe} type="button">
-          Swipe the ear cup
+          {pair.value === "h9" ? "Swipe the ear cup" : "Press an AirPods stem"}
         </button>
         <button className={item} onClick={replay} type="button">
           Replay island

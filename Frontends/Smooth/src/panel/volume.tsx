@@ -1,15 +1,14 @@
 import { Volume1Icon } from "lucide-react";
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties } from "react";
 import { useStore } from "../data/store";
 
-export function Volume({ ref }: { ref?: Ref<HTMLElement> }) {
+export function Volume() {
   const { setVolume, volume } = useStore();
   return (
     <section
       aria-label="Volume"
-      className="col-span-2 flex h-12 items-center gap-3 rounded-b-xl bg-card px-4 text-muted-foreground text-xs"
+      className="col-span-2 flex h-12 items-center gap-3 bg-card px-4 text-muted-foreground text-xs"
       data-slot="volume"
-      ref={ref}
     >
       <Volume1Icon aria-hidden="true" className="-ml-0.5 size-[18px] shrink-0" strokeWidth={1.25} />
       <input

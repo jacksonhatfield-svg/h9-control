@@ -1,133 +1,130 @@
-import { ChevronLeftIcon } from "lucide-react";
-import { type ReactNode, type Ref, useId } from "react";
+import { type ReactNode, useState } from "react";
 import { cn } from "../smoothui/cn";
 import GlowHover from "../smoothui/components/glow-hover-card";
-import LatchKey from "../smoothui/components/latch-key";
-import MorphToggle from "../smoothui/components/morph-toggle";
+import MotionSwitch from "../smoothui/components/motion-switch";
 import ResponsiveCombobox from "../smoothui/components/responsive-combobox";
+import { ACTIONS, SWITCHES } from "../data/keys";
 import { HEADPHONES } from "../data/sample";
 import { useStore } from "../data/store";
+import { Choice } from "./choice";
+import { Keyboard } from "./keyboard";
 import { Activity } from "./now-playing";
+import { ViewHeader } from "./view-header";
 
-function Key({ children, onPressedChange, pressed }: { children: string; onPressedChange: (on: boolean) => void; pressed: boolean }) {
+const LISTS = [
+  { label: "Switches", value: "switches" },
+  { label: "Shortcuts", value: "shortcuts" },
+] as const;
+
+function State({ on }: { on: boolean }) {
   return (
-    <LatchKey
-      capClassName="block rounded-md border-0 bg-linear-to-b from-key-top to-key-face p-3.5 text-left shadow-key transition-shadow duration-200 data-[latched=true]:shadow-key-down"
-      className="h-[168px] w-full rounded-xl bg-smooth-900 p-1.5 pt-2.5 shadow-well"
-      lift={{ rotateX: 5, y: -4 }}
-      lightClassName="top-4 right-3.5 size-1.5 shadow-none data-[on=true]:shadow-none"
-      onPressedChange={onPressedChange}
-      pressed={pressed}
-    >
-      <span className="flex h-full flex-col justify-between">
-        <span aria-hidden="true" className="text-muted-foreground text-xs">{pressed ? "On" : "Off"}</span>
-        <span className="text-balance text-sm">{children}</span>
-      </span>
-    </LatchKey>
+    <MotionSwitch className="w-6 text-right" preset="drum" scene={on ? "on" : "off"}>
+      <span className={cn("block", on ? "text-foreground" : "text-muted-foreground")}>{on ? "On" : "Off"}</span>
+    </MotionSwitch>
   );
 }
 
 function Row({
   children,
-  className,
-  note,
-  ref,
-  setting,
+  keys,
+  lit,
+  on,
+  onClick,
+  wide,
 }: {
-  children: string;
-  className: string;
-  note: ReactNode;
-  ref?: Ref<HTMLDivElement>;
-  setting: "lowWarning" | "shortcut";
+  children: ReactNode;
+  keys: string;
+  lit?: boolean;
+  on?: boolean;
+  onClick?: () => void;
+  /** Leaves room for more than one key. */
+  wide?: boolean;
 }) {
-  const { setSetting, settings } = useStore();
-  const id = useId();
-  const on = settings[setting];
-  return (
-    <div className={cn("flex h-14 items-center justify-between bg-card px-4", className)} data-slot="setting" ref={ref}>
-      <label className="flex-1 cursor-pointer" htmlFor={id}>
-        {children}
-      </label>
-      <span className="mr-4 text-muted-foreground text-xs">{note}</span>
-      <MorphToggle
-        checked={on}
-        className={on ? "dark:[--thumb:var(--panel)]" : "dark:[--thumb:oklch(0.86_0_0)]"}
-        id={id}
-        onChange={(next) => setSetting(setting, next)}
-        variant="morph"
-      />
+  const inside = (
+    <>
+      <kbd className={cn("text-left font-sans text-muted-foreground", wide ? "w-[68px]" : "w-7")}>{keys}</kbd>
+      <span className="flex-1 text-left">{children}</span>
+      {on === undefined ? null : <State on={on} />}
+    </>
+  );
+  const look = cn("flex h-9 w-full items-center px-4 transition-colors", lit ? "bg-primary" : "bg-card");
+  return onClick ? (
+    <button aria-pressed={on} className={cn(look, "focus-ring outline-none focus-visible:ring-inset")} data-slot="setting" onClick={onClick} type="button">
+      {inside}
+    </button>
+  ) : (
+    <div className={look} data-slot="setting">
+      {inside}
     </div>
   );
 }
 
-const ROWS = [
-  {
-    element: (
-      <Row className="rounded-t-xl" note="At 15%" setting="lowWarning">
-        Low battery warning
-      </Row>
-    ),
-    id: "low",
-  },
-  {
-    element: (
-      <Row className="rounded-b-xl" note={<kbd className="font-sans tracking-[0.12em]">⌃⌥⌘H</kbd>} setting="shortcut">
-        Recovery shortcut
-      </Row>
-    ),
-    id: "shortcut",
-  },
-];
+export function SettingsView({ held }: { held: string | null }) {
+  const { chooseHeadphones, pair, setSetting, settings } = useStore();
+  const [list, setList] = useState<(typeof LISTS)[number]["value"]>("switches");
+  const [pointed, setPointed] = useState<string | null>(null);
+  const lit = held ?? pointed;
 
-export function SettingsView({ backRef }: { backRef: Ref<HTMLButtonElement> }) {
-  const { chooseHeadphones, headphones, setSetting, settings, setView } = useStore();
+  const rows =
+    list === "switches"
+      ? SWITCHES.map(({ key, label, setting }) => ({
+          element: (
+            <Row keys={key} lit={lit === key} on={settings[setting]} onClick={() => setSetting(setting, !settings[setting])}>
+              {label}
+            </Row>
+          ),
+          id: key,
+        }))
+      : [
+          ...ACTIONS.map(({ keys, label }) => ({
+            element: (
+              <Row wide keys={keys.join(" ")} lit={lit !== null && keys.includes(lit)}>
+                {label}
+              </Row>
+            ),
+            id: label,
+          })),
+          {
+            element: (
+              <Row wide keys="⌃⌥⌘H" on={settings.recovery} onClick={() => setSetting("recovery", !settings.recovery)}>
+                Reconnect, from any app
+              </Row>
+            ),
+            id: "recovery",
+          },
+        ];
+
   return (
-    <div className="flex h-(--panel-height) flex-col px-6 pb-6" data-slot="settings-view">
-      <header className="flex items-center gap-1 pt-5">
-        <button
-          aria-label="Back"
-          className="focus-ring state-transition -ml-2.5 grid size-9 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground"
-          onClick={() => setView("main")}
-          ref={backRef}
-          title="Back"
-          type="button"
-        >
-          <ChevronLeftIcon aria-hidden="true" className="size-5" strokeWidth={1.25} />
-        </button>
-        <h1 className="font-light text-lg">Settings</h1>
-      </header>
-
-      <ResponsiveCombobox
-        className="mt-6"
-        label="Headphones"
-        onValueChange={(value) => value && value !== headphones && chooseHeadphones(value)}
-        options={HEADPHONES}
-        placeholder="Find a pair"
-        value={headphones}
-      />
-
-      <div className="mt-8 grid grid-cols-2 gap-4">
-        <Key onPressedChange={(on) => setSetting("reconnect", on)} pressed={settings.reconnect}>
-          Reconnect after a drop
-        </Key>
-        <Key onPressedChange={(on) => setSetting("useForSound", on)} pressed={settings.useForSound}>
-          Use H9 for sound on connect
-        </Key>
+    <div className="flex h-(--panel-height) flex-col" data-slot="settings-view">
+      <ViewHeader title="Settings" />
+      <div className="flex flex-1 flex-col px-6 pb-6">
+        <ResponsiveCombobox
+          className="mt-3"
+          label="Headphones"
+          onValueChange={(value) => value && value !== pair.value && chooseHeadphones(value)}
+          options={[...HEADPHONES]}
+          placeholder="Choose a pair"
+          value={pair.value}
+        />
+        <div className="mt-6 max-[431px]:[zoom:0.84]">
+          <Keyboard held={held} onPoint={setPointed} />
+        </div>
+        <div className="mt-3.5">
+          <Choice label="Show" onChange={setList} options={LISTS} value={list} />
+        </div>
+        <GlowHover
+          className="mt-1.5 grid gap-px overflow-hidden rounded-xl plate"
+          glowIntensity={0.06}
+          items={rows}
+          maskSize={280}
+        />
+        <section aria-labelledby="activity" className="mt-auto [--row:23px]">
+          <h2 className="mb-0.5 text-muted-foreground text-xs" id="activity">
+            Activity
+          </h2>
+          <Activity rows={4} />
+        </section>
       </div>
-
-      <GlowHover
-        className="mt-8 grid gap-px rounded-xl bg-border ring-[0.5px] ring-border"
-        glowIntensity={0.08}
-        items={ROWS}
-        maskSize={320}
-      />
-
-      <section aria-labelledby="activity" className="mt-8 [--row:32px]">
-        <h2 className="mb-1 text-muted-foreground text-xs" id="activity">
-          Activity
-        </h2>
-        <Activity rows={5} />
-      </section>
     </div>
   );
 }

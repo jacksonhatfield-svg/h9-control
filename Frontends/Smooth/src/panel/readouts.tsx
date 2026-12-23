@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { cn } from "../smoothui/cn";
 import ContentSkeleton from "../smoothui/components/content-skeleton";
 import MotionSwitch from "../smoothui/components/motion-switch";
@@ -7,30 +7,25 @@ import { useStore } from "../data/store";
 import { AmbientLine } from "./ambient-line";
 
 function Readout({
-  className,
   instrument,
   label,
   loading,
   note,
-  ref,
   value,
   valueKey,
 }: {
-  className?: string;
   instrument: ReactNode;
   label: string;
   loading: boolean;
-  note: string;
-  ref?: Ref<HTMLElement>;
+  note: ReactNode;
   value: ReactNode;
   valueKey: string;
 }) {
   return (
     <section
       aria-label={label}
-      className={cn("flex min-w-0 flex-col bg-card px-4 pt-3 pb-3", className)}
+      className="flex min-w-0 flex-col bg-card px-4 pt-3 pb-3"
       data-slot="readout"
-      ref={ref}
     >
       <h2 className="text-muted-foreground text-xs" data-slot="readout-label">
         {label}
@@ -43,8 +38,8 @@ function Readout({
       <ContentSkeleton className="mt-0.5" loading={loading} shapeClassName="inset-y-2 rounded-none">
         {instrument}
       </ContentSkeleton>
-      <ContentSkeleton className="mt-0.5 w-fit" loading={loading} shapeClassName="inset-y-0.5 rounded-sm">
-        <p className="whitespace-nowrap text-muted-foreground text-xs">{note}</p>
+      <ContentSkeleton className={cn("mt-0.5", typeof note === "string" && "w-fit")} loading={loading} shapeClassName="inset-y-0.5 rounded-sm">
+        <div className="whitespace-nowrap text-muted-foreground text-xs">{note}</div>
       </ContentSkeleton>
     </section>
   );
@@ -88,26 +83,43 @@ function Day() {
   );
 }
 
-const NOTES = {
-  connecting: "About 10 hours left",
-  low: "Under 2 hours left",
-  off: "When last connected",
-  paused: "About 10 hours left",
-  playing: "About 10 hours left",
-  reconnecting: "When last connected",
-} as const;
+const BUDS = ["Left", "Right", "Case"] as const;
 
-export function BatteryReadout({ ref }: { ref?: Ref<HTMLElement> }) {
-  const { battery, scene } = useStore();
+export function BatteryReadout() {
+  const { battery, charge, pair, scene } = useStore();
   const low = scene === "low";
+  const away = scene === "off" || scene === "reconnecting";
+  const three = charge.length > 1;
   return (
     <Readout
-      className="rounded-tl-xl"
-      instrument={<Level low={low} share={battery / 100} />}
+      instrument={
+        three ? (
+          <div className="grid grid-cols-3 gap-2">
+            {charge.map((value, index) => (
+              <Level key={BUDS[index]} low={value < 15} share={value / 100} />
+            ))}
+          </div>
+        ) : (
+          <Level low={low} share={battery / 100} />
+        )
+      }
       label="Battery"
       loading={scene === "connecting"}
-      note={NOTES[scene]}
-      ref={ref}
+      note={
+        three ? (
+          <span className="grid grid-cols-3 gap-2">
+            {charge.map((value, index) => (
+              <span key={BUDS[index]}>
+                {BUDS[index]} {value}
+              </span>
+            ))}
+          </span>
+        ) : away ? (
+          "When last connected"
+        ) : (
+          pair.timeLeft[low ? "low" : "normal"]
+        )
+      }
       value={<span className={cn(low && "text-low")}>{battery}%</span>}
       valueKey={String(battery)}
     />
@@ -115,9 +127,9 @@ export function BatteryReadout({ ref }: { ref?: Ref<HTMLElement> }) {
 }
 
 /** Noise cancelling while connected; the countdown while it is reconnecting. */
-export function SecondReadout({ ref }: { ref?: Ref<HTMLElement> }) {
-  const { noiseCancelling, scene, secondsLeft } = useStore();
-  const shared = { className: "rounded-tr-xl", loading: scene === "connecting", ref };
+export function SecondReadout() {
+  const { noiseCancelling, pair, scene, secondsLeft } = useStore();
+  const shared = { loading: scene === "connecting" };
   if (scene === "reconnecting") {
     return (
       <Readout
@@ -152,8 +164,10 @@ export function SecondReadout({ ref }: { ref?: Ref<HTMLElement> }) {
       {...shared}
       instrument={<AmbientLine quiet={noiseCancelling} />}
       label="Noise cancelling"
-      note="Swipe ear cup to change"
-      value={noiseCancelling ? "On" : "Off"}
+      note={pair.gesture}
+      value={
+        noiseCancelling ? "On" : <span className={cn(pair.openMode.length > 4 && "text-lg")}>{pair.openMode}</span>
+      }
       valueKey={noiseCancelling ? "on" : "off"}
     />
   );

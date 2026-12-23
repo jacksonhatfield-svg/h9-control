@@ -62,7 +62,8 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - Design language: Swiss functionality meets bold Danish design and engineering, with callbacks to 1970s B&O such as the Beogram 3000. No character or mascot.
 - The owner likes the SmoothUI components (smoothui.dev). They are React, so recreate the motion natively instead of importing them. Keep interface motion under 0.3 seconds and respect Reduce Motion.
 - The Smooth frontend is the chosen direction, with changes to come. `Frontends/Apple` stays for reference; don't develop it further.
-- EQ is not a priority. Don't build an elaborate one.
+- EQ runs on the Mac, never on the headphones. It has five named parts, not frequencies, and each pair keeps its own sound.
+- Supported pairs: Beoplay H9 and first-generation AirPods Pro.
 - The B&O tone matrix is not the centrepiece on a laptop. It may suit an iPhone app.
 - An iPhone app is a later possibility, not current scope.
 
@@ -81,6 +82,18 @@ Round A1 (`Design/panel-a1.html`) was rejected as cheap. The owner disliked:
 
 SmoothUI components the owner picked: content skeleton, dynamic island, glow hover cards, latch key, motion toggle and other toggles, pearl press, responsive combobox, and rolling text for now playing from Apple Music. Ripple mesh is parked as a possible visualiser.
 
+Round 2 of Smooth. The owner asked for, and got as a first draft:
+
+- glow under the pointer: far dimmer, and none on the lines between tiles
+- Settings switches as keys: a drawn keyboard that follows the real one, with the list below it. No toggles
+- a shorter Activity list, so more settings fit
+- an EQ screen: Stage (parts of the music around you, closer is louder), with Terrain as a second look at the same sound. The owner leans towards Stage
+- a Listening screen with usage stats
+- AirPods Pro, first generation, as the only other pair
+- SmoothUI's Aurora Curtain behind frost, beams only, on a slightly darker panel
+
+Secondary text sits straight on the aurora, so check contrast against the moving light, not a flat colour.
+
 ## Possible features
 
 | Feature | Status |
@@ -93,13 +106,17 @@ SmoothUI components the owner picked: content skeleton, dynamic island, glow hov
 | Battery history and time remaining | Follows battery level |
 | Now playing from Apple Music, with rolling text | Wanted. Prototype first |
 | Ripple mesh music visualiser | Parked |
-| Listening stats | Possible on the Mac alone. Not yet agreed |
+| Mac EQ, as Stage and Terrain | Prototyped. Needs Apple's audio taps (macOS 14.2 or later) |
+| Listening stats | Prototyped. Counts this Mac only |
+| Time in Apple Podcasts | Should follow from which app is playing. Episode names have no official route |
+| Single-key switches while the panel is open | Prototyped |
+| AirPods Pro: left, right and case battery | Prototyped. macOS already has private left and right values, untested |
 | Connect sounds or animation | Possible on the Mac alone. Not yet agreed |
 | iPhone companion with the tone matrix | Later |
 
 ## Open questions
 
-- What changes does the owner want to `Frontends/Smooth`? They have some in mind. Ask before editing.
+- Stage or Terrain, or both?
 - How does the Smooth design become a Mac app? It is React: either rebuild it in SwiftUI or show it in a web view.
 - Does the rendered headphone match the owner's pair, and what colour is it? It was modelled in black without reference photos.
 - Does the B&O app have a noise cancelling switch, and does `01` mean on?

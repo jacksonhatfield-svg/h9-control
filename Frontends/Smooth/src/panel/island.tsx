@@ -2,9 +2,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { cn } from "../smoothui/cn";
 import { StatusIsland } from "../smoothui/components/dynamic-island/status-island";
+import type { PairId } from "../data/sample";
 import { useStore } from "../data/store";
 import { HeadphonesGlyph } from "./glyphs";
-import { sideImage } from "./images";
+import { BADGE } from "./images";
 
 /** Neutral light for events that have nothing to do with the music. */
 const NEUTRAL = ["#6f6d69", "#c9c6c0", "#f4f2ee"] as const;
@@ -19,16 +20,20 @@ function Pill({ figure, low, text }: { figure?: ReactNode; low?: boolean; text: 
   );
 }
 
-function Detail({ figure, low, note, title }: { figure?: ReactNode; low?: boolean; note: string; title: string }) {
+function Detail({ figure, low, note, pair, title }: { figure?: ReactNode; low?: boolean; note: string; pair: PairId; title: string }) {
   return (
     <span className="flex w-[304px] max-w-[calc(100vw-2.5rem)] items-center gap-3.5 py-3 pr-4 pl-3 text-left">
       <span className="relative size-12 shrink-0 overflow-hidden rounded-full">
-        {/* The ear cup, cropped to its disc. */}
+        {/* The ear cup, cropped to its disc; or both AirPods. */}
         <img
           alt=""
-          className="absolute -top-[90px] left-1/2 w-[63px] max-w-none -translate-x-1/2 brightness-[2.2]"
+          className={
+            pair === "h9"
+              ? "absolute -top-[90px] left-1/2 w-[63px] max-w-none -translate-x-1/2 brightness-[2.2]"
+              : "absolute inset-0 size-full object-contain"
+          }
           draggable={false}
-          src={sideImage}
+          src={BADGE[pair]}
         />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -41,28 +46,31 @@ function Detail({ figure, low, note, title }: { figure?: ReactNode; low?: boolea
 }
 
 export function Island() {
-  const { battery, headphonesName, holdIsland, island, playing, secondsLeft, track } = useStore();
+  const { battery, holdIsland, island: event, pair, playing, secondsLeft, settings, track } = useStore();
+  // Both can be switched off in Settings.
+  const island = settings.notices && (event !== "low" || settings.lowWarning) ? event : null;
   const reduce = useReducedMotion();
-  const name = headphonesName.split(", ")[0] ?? headphonesName;
+  const name = pair.label;
+  const shared = { pair: pair.value };
 
   const content = {
     connected: {
-      detail: <Detail figure={`${battery}%`} note="About 10 hours left" title={name} />,
+      detail: <Detail figure={`${battery}%`} {...shared} note={pair.timeLeft.normal} title={name} />,
       label: `${name} connected, battery ${battery}%`,
       pill: <Pill figure={`${battery}%`} text="Connected" />,
     },
     iphone: {
-      detail: <Detail note="Now free for your iPhone" title={name} />,
+      detail: <Detail {...shared} note="Now free for your iPhone" title={name} />,
       label: "Handed over to iPhone",
       pill: <Pill text="Handed over to iPhone" />,
     },
     low: {
-      detail: <Detail figure={`${battery}%`} low note="Low, under 2 hours left" title={name} />,
+      detail: <Detail figure={`${battery}%`} low {...shared} note={pair.timeLeft.low} title={name} />,
       label: `Battery low, ${battery}%`,
       pill: <Pill figure={`${battery}%`} low text="Battery low" />,
     },
     reconnecting: {
-      detail: <Detail figure={`${secondsLeft} s`} note="Connection dropped at 16:52" title={`Reconnecting ${name}`} />,
+      detail: <Detail figure={`${secondsLeft} s`} {...shared} note="Connection dropped at 16:52" title={`Reconnecting ${name}`} />,
       label: "Reconnecting",
       pill: <Pill figure={<span className="inline-block w-7 text-right">{secondsLeft} s</span>} text="Reconnecting" />,
     },

@@ -577,12 +577,14 @@ VIEWS = {
     #          azimuth from the cup axis, elevation, lens, look-at, canvas (final), margin
     'hero': dict(az=-41, el=9, lens=135, at=(0, 0, 4.9), size=(1280, 1600)),
     'side': dict(az=0, el=0, lens=200, ortho=True, at=(0, 0, 4.9), size=(508, 1200)),
+    # From straight above, nose up the picture. A small image for the Stage diagram.
+    'top': dict(az=90, el=89.5, lens=200, ortho=True, at=(0, 0, 4.9), size=(800, 420)),
 }
 
 
 def light(view):
     c = (0, 0, 5)
-    if view == 'hero':
+    if view in ('hero', 'top'):
         softbox('key', (46, -26, 34), c, 36, 46, 4.4, .97)            # broad source raking the near disc
         softbox('left', (-14, -60, 6), c, 20, 60, 1.7)           # shapes the cushions and shoulder
         softbox('top', (16, 0, 58), c, 50, 24, 4.0)
@@ -705,7 +707,7 @@ def small(path, out, long_side):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--view', choices=['hero', 'side', 'both'], default='both')
+    ap.add_argument('--view', choices=['hero', 'side', 'top', 'both'], default='both')
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--scale', type=float)
     ap.add_argument('--samples', type=int)
@@ -714,4 +716,4 @@ if __name__ == '__main__':
     os.makedirs(a.out, exist_ok=True)
     for view in ('hero', 'side') if a.view == 'both' else (a.view,):
         p = render(view, a.scale or (.45 if a.quick else 1), a.samples or (48 if a.quick else 64), a.out)
-        small(p, os.path.join(a.out, f'h9-{view}-small.webp'), 900)
+        small(p, os.path.join(a.out, f'h9-{view}-small.webp'), 480 if view == 'top' else 900)

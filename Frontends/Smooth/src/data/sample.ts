@@ -58,11 +58,38 @@ export const TRACKS: readonly Track[] = [
   },
 ];
 
-export const HEADPHONES = [
-  { value: "h9", label: "Beoplay H9" },
-  { value: "h9-studio", label: "Beoplay H9, studio pair" },
-  { value: "airpods", label: "AirPods Pro" },
-] as const;
+export type PairId = "h9" | "airpods";
+
+export interface Pair {
+  value: PairId;
+  label: string;
+  /** What you do on the headphones to change noise cancelling. */
+  gesture: string;
+  /** What the other listening mode is called. */
+  openMode: string;
+  /** Charge left, in percent. AirPods report three. */
+  charge: { normal: readonly number[]; low: readonly number[] };
+  timeLeft: { normal: string; low: string };
+}
+
+export const HEADPHONES: readonly [Pair, Pair] = [
+  {
+    value: "h9",
+    label: "Beoplay H9",
+    gesture: "Swipe ear cup to change",
+    openMode: "Off",
+    charge: { normal: [74], low: [12] },
+    timeLeft: { normal: "About 10 hours left", low: "Under 2 hours left" },
+  },
+  {
+    value: "airpods",
+    label: "AirPods Pro",
+    gesture: "Press a stem to change",
+    openMode: "Transparency",
+    charge: { normal: [82, 79, 64], low: [12, 14, 30] },
+    timeLeft: { normal: "About 3 hours left", low: "Under 1 hour left" },
+  },
+];
 
 export interface HistoryEvent {
   time: string;
@@ -76,7 +103,6 @@ const EARLIER: HistoryEvent[] = [
   { time: "15:48", text: "Handed over to iPhone" },
   { time: "14:07", text: "Reconnected after 6 seconds" },
   { time: "14:07", text: "Connection dropped" },
-  { time: "13:30", text: "Connected" },
 ];
 
 export type OffReason = "iphone" | "stopped" | "timeout";
@@ -100,3 +126,74 @@ export function activityFor(scene: SceneId, offReason: OffReason): HistoryEvent[
       return EARLIER;
   }
 }
+
+/* ---------- Sound ---------- */
+
+/** Five parts of the music, low to high. Named for what you hear, not for hertz. */
+export const PARTS = ["Kick", "Bass", "Voice", "Strings", "Cymbals"] as const;
+/** Decibels either way. */
+export const REACH = 6;
+
+export type Sound = readonly number[];
+
+export const AS_RECORDED: Sound = [0, 0, 0, 0, 0];
+export const STARTING_POINTS: readonly { label: string; sound: Sound }[] = [
+  { label: "As recorded", sound: AS_RECORDED },
+  { label: "Warm", sound: [2, 3, 1, -1, -3] },
+  { label: "Speech", sound: [-5, -2, 4, 2, -1] },
+  { label: "Late night", sound: [-4, -2, 2, 1, 0] },
+];
+
+/** Each pair keeps its own sound. */
+export const SAVED_SOUND: Record<PairId, Sound> = {
+  airpods: [3, 2, 0, 0, 1],
+  h9: [1, -2, 3, 1, 2],
+};
+
+/* ---------- Listening ---------- */
+
+export const SOURCES = ["Music", "Podcasts", "Everything else"] as const;
+
+export interface Day {
+  short: string;
+  name: string;
+  /** Minutes, in the order of SOURCES. */
+  minutes: readonly [number, number, number];
+}
+
+/** The last seven days, today last. */
+export const WEEK: Record<PairId, readonly Day[]> = {
+  h9: [
+    { short: "W", name: "Wednesday", minutes: [96, 42, 18] },
+    { short: "T", name: "Thursday", minutes: [148, 35, 22] },
+    { short: "F", name: "Friday", minutes: [171, 0, 41] },
+    { short: "S", name: "Saturday", minutes: [38, 64, 0] },
+    { short: "S", name: "Sunday", minutes: [0, 0, 0] },
+    { short: "M", name: "Monday", minutes: [133, 51, 26] },
+    { short: "T", name: "Today", minutes: [84, 28, 13] },
+  ],
+  airpods: [
+    { short: "W", name: "Wednesday", minutes: [12, 34, 8] },
+    { short: "T", name: "Thursday", minutes: [0, 26, 0] },
+    { short: "F", name: "Friday", minutes: [19, 31, 14] },
+    { short: "S", name: "Saturday", minutes: [22, 47, 0] },
+    { short: "S", name: "Sunday", minutes: [41, 55, 9] },
+    { short: "M", name: "Monday", minutes: [0, 22, 17] },
+    { short: "T", name: "Today", minutes: [0, 0, 0] },
+  ],
+};
+
+export const FACTS: Record<PairId, readonly { label: string; value: string }[]> = {
+  h9: [
+    { label: "Most played", value: "Agnes Obel" },
+    { label: "Noise cancelling on", value: "71% of the time" },
+    { label: "Connection drops", value: "3, longest 9 seconds" },
+    { label: "Last full charge", value: "14 hours 20 minutes" },
+  ],
+  airpods: [
+    { label: "Most played", value: "Laid Back" },
+    { label: "Noise cancelling on", value: "38% of the time" },
+    { label: "Connection drops", value: "None" },
+    { label: "Last full charge", value: "3 hours 50 minutes" },
+  ],
+};

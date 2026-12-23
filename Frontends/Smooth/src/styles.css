@@ -146,6 +146,11 @@
   --color-pearl-c: var(--pearl-c);
 
   --shadow-panel: var(--panel-shadow);
+  --shadow-plate: var(--plate-shadow);
+  --shadow-disc: var(--disc-shadow);
+  --shadow-key-small: var(--key-small);
+  --shadow-key-small-down: var(--key-small-down);
+  --shadow-key-flat: inset 0 0 0 0.5px var(--input);
   --shadow-pearl: var(--pearl-shadow);
   --shadow-key: var(--key-shadow);
   --shadow-key-down: var(--key-shadow-down);
@@ -162,7 +167,7 @@
   --popover-foreground: oklch(0.2 0.002 80);
   --foreground: oklch(0.2 0.002 80);
   --muted: oklch(0.2 0.002 80 / 0.06);
-  --muted-foreground: oklch(0.47 0.003 80);
+  --muted-foreground: oklch(0.415 0.003 80);
   --border: oklch(0.2 0.002 80 / 0.09);
   --input: oklch(0.2 0.002 80 / 0.16);
   --track: oklch(0.2 0.002 80 / 0.14);
@@ -194,6 +199,17 @@
   --key-shadow-down:
     inset 0 1px 0 oklch(1 0 0 / 0.7), 0 0 0 0.5px oklch(0.2 0 0 / 0.18),
     0 1px 0 0 var(--key-edge), 0 1px 3px oklch(0.2 0 0 / 0.2);
+  --plate-shadow: 0 0 0 0.5px oklch(0.2 0 0 / 0.1), 0 1px 2px oklch(0.2 0 0 / 0.04);
+  --disc-shadow: 0 4px 10px -3px oklch(0.2 0 0 / 0.4);
+  --key-small:
+    inset 0 1px 0 oklch(1 0 0), 0 0 0 0.5px oklch(0.2 0 0 / 0.2),
+    0 3px 0 0 var(--key-edge), 0 5px 6px oklch(0.2 0 0 / 0.16);
+  --key-small-down: 0 0 0 0.5px oklch(0.2 0 0 / 0.24), 0 1px 2px oklch(0.2 0 0 / 0.12);
+  --spun-a: oklch(0.2 0 0);
+  --spun-b: oklch(0.3 0 0);
+  --spun-c: oklch(0.56 0.003 80);
+  --spun-rim: oklch(0.1 0 0);
+  --frost: oklch(0.955 0.002 60 / 0.42);
   transition: --tint 300ms var(--ease-out);
 }
 
@@ -207,7 +223,7 @@
   --popover-foreground: oklch(0.95 0.001 80);
   --foreground: oklch(0.95 0.001 80);
   --muted: oklch(1 0 0 / 0.08);
-  --muted-foreground: oklch(0.74 0.002 80);
+  --muted-foreground: oklch(0.8 0.002 80);
   --border: oklch(1 0 0 / 0.085);
   --input: oklch(1 0 0 / 0.18);
   --track: oklch(1 0 0 / 0.18);
@@ -237,6 +253,17 @@
   --key-shadow-down:
     inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 0 0.5px oklch(0 0 0 / 0.6),
     0 1px 0 0 var(--key-edge), 0 1px 3px oklch(0 0 0 / 0.5);
+  --plate-shadow: 0 0 0 0.5px oklch(0 0 0 / 0.5), inset 0 0 0 0.5px oklch(1 0 0 / 0.06);
+  --disc-shadow: 0 4px 12px -2px oklch(0 0 0 / 0.6);
+  --key-small:
+    inset 0 1px 0 oklch(1 0 0 / 0.12), 0 0 0 0.5px oklch(0 0 0 / 0.6),
+    0 3px 0 0 var(--key-edge), 0 5px 7px oklch(0 0 0 / 0.45);
+  --key-small-down: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 0 0 0.5px oklch(0 0 0 / 0.7);
+  --spun-a: oklch(0.62 0.002 80);
+  --spun-b: oklch(0.76 0.002 80);
+  --spun-c: oklch(0.97 0.001 80);
+  --spun-rim: oklch(0.45 0 0);
+  --frost: oklch(0.175 0.0015 80 / 0.62);
 }
 
 /* ---------- SmoothUI's shared utilities ---------- */
@@ -274,6 +301,29 @@
   ::selection {
     background: color-mix(in oklab, var(--tint) 35%, transparent);
   }
+}
+
+/* A solid card cut by hairlines. The lines sit on the card, not on the aurora. */
+@utility plate {
+  background: linear-gradient(var(--border), var(--border)), var(--card);
+  box-shadow: var(--plate-shadow);
+}
+
+/* Turned metal, like the disc on the H9's ear cup. */
+.spun {
+  background:
+    radial-gradient(circle, transparent 0 57%, var(--spun-rim) 59% 62%, transparent 64%),
+    conic-gradient(
+      from 20deg,
+      var(--spun-a), var(--spun-b) 9%, var(--spun-c) 21%, var(--spun-b) 34%, var(--spun-a) 47%, var(--spun-b) 58%,
+      var(--spun-c) 72%, var(--spun-b) 86%, var(--spun-a)
+    );
+}
+
+/* Frost over the aurora: a little blur, a darker veil, clearer towards the top. */
+.frost {
+  background: linear-gradient(to top, var(--frost), transparent 85%);
+  backdrop-filter: blur(7px);
 }
 
 /* A line that is also a slider: volume and playback. */

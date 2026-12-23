@@ -2,25 +2,11 @@
 
 import { cn } from "../cn";
 import { useReducedMotion } from "motion/react";
-import {
-  type CSSProperties,
-  cloneElement,
-  type ReactElement,
-  type Ref,
-  useEffect,
-  useRef,
-} from "react";
-
-export interface GlowHoverTheme {
-  hue: number;
-  lightness: number;
-  saturation: number;
-}
+import { Fragment, type ReactElement, useEffect, useRef } from "react";
 
 export interface GlowHoverItem {
   element: ReactElement;
   id: string;
-  theme?: GlowHoverTheme;
 }
 
 export interface GlowHoverProps {
@@ -31,7 +17,6 @@ export interface GlowHoverProps {
 }
 
 // Legacy types for backward compatibility
-export type GlowHoverCardTheme = GlowHoverTheme;
 export type GlowHoverCardItem = GlowHoverItem;
 export type GlowHoverCardsProps = GlowHoverProps;
 
@@ -43,8 +28,6 @@ export default function GlowHover({
 }: GlowHoverProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const originals = useRef(new Map<string, HTMLElement>());
-  const outlines = useRef(new Map<string, HTMLDivElement>());
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -55,34 +38,6 @@ export default function GlowHover({
     }
 
     const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const sync = () => {
-      const area = overlay.getBoundingClientRect();
-      const bounds = Array.from(originals.current, ([id, node]) => ({
-        corner: getComputedStyle(node).borderRadius,
-        id,
-        rect: node.getBoundingClientRect(),
-      }));
-      for (const { id, corner, rect } of bounds) {
-        const ink = outlines.current.get(id);
-        if (!ink) {
-          continue;
-        }
-        ink.style.borderRadius = corner;
-        ink.style.width = `${rect.width}px`;
-        ink.style.height = `${rect.height}px`;
-        ink.style.transform = `translate(${rect.left - area.left}px, ${rect.top - area.top}px)`;
-      }
-    };
-    const observer = new ResizeObserver(sync);
-    observer.observe(container);
-    for (const { id } of items) {
-      const node = originals.current.get(id);
-      if (node) {
-        observer.observe(node);
-      }
-    }
-    sync();
-
     let frame: number | null = null;
     let pointer: { x: number; y: number } | null = null;
     const fade = () => {
@@ -116,76 +71,31 @@ export default function GlowHover({
     container.addEventListener("pointercancel", fade);
     hover.addEventListener("change", fade);
     return () => {
-      observer.disconnect();
       fade();
       container.removeEventListener("pointermove", move);
       container.removeEventListener("pointerleave", fade);
       container.removeEventListener("pointercancel", fade);
       hover.removeEventListener("change", fade);
     };
-  }, [items, shouldReduceMotion]);
+  }, [shouldReduceMotion]);
 
+  // H9: one light and one edge for the whole plate, and none on the lines between
+  // cells. It follows the plate's own box, so there is nothing to measure.
   return (
     <div className={cn("relative", className)} ref={containerRef}>
-      {items.map(({ id, element }) => {
-        const child = element as ReactElement<{ ref?: Ref<HTMLElement> }>;
-        const childRef = child.props.ref;
-        return cloneElement(child, {
-          key: id,
-          ref: (node: HTMLElement | null) => {
-            if (node) {
-              originals.current.set(id, node);
-            } else {
-              originals.current.delete(id);
-            }
-            if (typeof childRef === "function") {
-              const cleanup = childRef(node);
-              if (cleanup) {
-                return () => {
-                  originals.current.delete(id);
-                  cleanup();
-                };
-              }
-            } else if (childRef) {
-              childRef.current = node;
-            }
-          },
-        });
-      })}
+      {items.map(({ id, element }) => (
+        <Fragment key={id}>{element}</Fragment>
+      ))}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 select-none opacity-0 transition-opacity motion-reduce:hidden"
+        className="pointer-events-none absolute inset-0 select-none rounded-[inherit] opacity-0 transition-opacity motion-reduce:hidden"
         ref={overlayRef}
         style={{
+          background: `color-mix(in oklch, var(--color-glow) ${glowIntensity * 100}%, transparent)`,
+          boxShadow: "inset 0 0 0 0.5px color-mix(in oklch, var(--color-glow) 45%, transparent)",
           maskImage: `radial-gradient(circle ${Math.max(maskSize / 2, 1)}px at var(--glow-x, 0px) var(--glow-y, 0px), black, transparent)`,
         }}
-      >
-        {items.map(({ id, theme }) => {
-          const color = theme
-            ? `hsl(${theme.hue} ${theme.saturation}% ${theme.lightness}%)`
-            : "var(--color-glow)";
-          const fill = `color-mix(in oklch, ${color} ${Math.min(1, Math.max(0, glowIntensity)) * 100}%, transparent)`;
-          return (
-            <div
-              className="absolute top-0 left-0"
-              key={id}
-              ref={(node) => {
-                if (node) {
-                  outlines.current.set(id, node);
-                } else {
-                  outlines.current.delete(id);
-                }
-              }}
-              style={
-                {
-                  background: fill,
-                  boxShadow: `inset 0 0 0 0.5px ${color}, 0 0 0 0.5px ${color}, 0 0 20px ${fill}`,
-                } satisfies CSSProperties
-              }
-            />
-          );
-        })}
-      </div>
+      />
     </div>
   );
 }

@@ -9,20 +9,37 @@ import {
   useRef,
   useState,
 } from "react";
-import { HEADPHONES, type OffReason, type SceneId, SCENES, type Track, TRACKS } from "./sample";
+import {
+  AS_RECORDED,
+  HEADPHONES,
+  type OffReason,
+  type Pair,
+  type PairId,
+  SAVED_SOUND,
+  type SceneId,
+  SCENES,
+  type Sound,
+  type Track,
+  TRACKS,
+} from "./sample";
 
 const RETRY_SECONDS = 30;
 const CONNECT_MS = 2400;
 const ISLAND_MS = 6000;
 
-export type View = "main" | "settings";
+export type View = "main" | "settings" | "sound" | "listening";
+export type SoundLook = "stage" | "terrain";
 export type IslandEvent = "connected" | "reconnecting" | "low" | "iphone" | null;
 
-interface Settings {
+export interface Settings {
   reconnect: boolean;
   useForSound: boolean;
+  pauseMusic: boolean;
   lowWarning: boolean;
-  shortcut: boolean;
+  notices: boolean;
+  aurora: boolean;
+  /** Control, Option, Command and H, from any app. */
+  recovery: boolean;
 }
 
 interface Store {
@@ -44,9 +61,19 @@ interface Store {
   setVolume: (volume: number) => void;
   settings: Settings;
   setSetting: (key: keyof Settings, on: boolean) => void;
-  headphones: string;
+  pair: Pair;
+  /** Each battery the headphones report. `battery` is the lowest one in use. */
+  charge: readonly number[];
   chooseHeadphones: (value: string) => void;
-  headphonesName: string;
+  /** Decibels for each part of the music, for the current pair. */
+  sound: Sound;
+  setSound: (sound: Sound) => void;
+  setPart: (part: number, value: number) => void;
+  /** While held, the music plays as recorded. */
+  comparing: boolean;
+  setComparing: (comparing: boolean) => void;
+  look: SoundLook;
+  setLook: (look: SoundLook) => void;
   view: View;
   setView: (view: View) => void;
   open: boolean;
@@ -79,7 +106,9 @@ function readHash() {
       : parts.includes("light")
         ? false
         : parts[0] === "" && window.matchMedia("(prefers-color-scheme: dark)").matches,
-    view: parts.includes("settings") ? ("settings" as const) : ("main" as const),
+    view: (["settings", "sound", "listening"] as const).find((view) => parts.includes(view)) ?? ("main" as const),
+    look: parts.includes("terrain") ? ("terrain" as const) : ("stage" as const),
+    pair: parts.includes("airpods") ? ("airpods" as const) : ("h9" as const),
     track: Math.max(0, TRACKS.findIndex(({ id }) => parts.includes(id))),
   };
 }
@@ -111,10 +140,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>({
     reconnect: true,
     useForSound: true,
+    pauseMusic: false,
     lowWarning: true,
-    shortcut: false,
+    notices: true,
+    aurora: true,
+    recovery: true,
   });
-  const [headphones, setHeadphones] = useState<string>("h9");
+  const [pairId, setPairId] = useState<PairId>(initial.pair);
+  const [sounds, setSounds] = useState(SAVED_SOUND);
+  const [comparing, setComparing] = useState(false);
+  const [look, setLook] = useState<SoundLook>(initial.look);
   const [view, setView] = useState<View>(initial.view);
   const [open, setOpen] = useState(true);
   const [dark, setDark] = useState(initial.dark);
@@ -123,6 +158,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [showing, setShowing] = useState(0);
 
   const track = TRACKS[trackIndex] ?? (TRACKS[0] as Track);
+  const pair = HEADPHONES.find(({ value }) => value === pairId) ?? HEADPHONES[0];
+  const charge = pair.charge[scene === "low" ? "low" : "normal"];
   const connected = scene === "playing" || scene === "paused" || scene === "low";
 
   const enter = useCallback((next: SceneId, reason: OffReason = "iphone") => {
@@ -189,18 +226,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     style.setProperty("--art-colour", scene === "off" ? "0" : "1");
   }, [track.hue, scene]);
   useEffect(() => {
-    const hash = `#${[scene, view === "settings" && "settings", dark && "dark"].filter(Boolean).join("&")}`;
+    const hash = `#${[scene, view !== "main" && view, view === "sound" && look === "terrain" && look, pairId === "airpods" && pairId, dark && "dark"].filter(Boolean).join("&")}`;
     try {
       window.history.replaceState(null, "", hash);
     } catch {
       // Some browsers refuse this for a page opened from disk.
     }
-  }, [scene, view, dark]);
+  }, [scene, view, look, pairId, dark]);
   useEffect(() => {
     const follow = () => {
       const next = readHash();
       setScene(next.scene);
       setView(next.view);
+      setLook(next.look);
+      setPairId(next.pair);
       setDark(next.dark);
     };
     window.addEventListener("hashchange", follow);
@@ -214,7 +253,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       connected,
       playing,
       setPlaying,
-      battery: scene === "low" ? 12 : 74,
+      // The case doesn't count: it is not what you are listening with.
+      battery: Math.min(...charge.slice(0, 2)),
+      charge,
       noiseCancelling,
       swipe: () => setNoiseCancelling((on) => !on),
       secondsLeft,
@@ -235,12 +276,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setVolume,
       settings,
       setSetting: (key, on) => setSettings((all) => ({ ...all, [key]: on })),
-      headphones,
+      pair,
       chooseHeadphones: (value) => {
-        setHeadphones(value);
-        connect();
+        const next = HEADPHONES.find((option) => option.value === value);
+        if (next) {
+          setPairId(next.value);
+          connect();
+        }
       },
-      headphonesName: HEADPHONES.find((pair) => pair.value === headphones)?.label ?? "Beoplay H9",
+      sound: sounds[pairId] ?? AS_RECORDED,
+      setSound: (sound) => setSounds((all) => ({ ...all, [pairId]: sound })),
+      setPart: (part, value) =>
+        setSounds((all) => ({ ...all, [pairId]: all[pairId].map((old, index) => (index === part ? value : old)) })),
+      comparing,
+      setComparing,
+      look,
+      setLook,
       view,
       setView,
       open,
@@ -267,7 +318,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       track,
       volume,
       settings,
-      headphones,
+      pair,
+      pairId,
+      charge,
+      sounds,
+      comparing,
+      look,
       view,
       open,
       dark,
