@@ -9,7 +9,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
+    # No macos-26 runner came within 15 minutes on 23 December; xcode-27 and macos-15-intel start at once.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
