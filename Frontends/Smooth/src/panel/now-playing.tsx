@@ -4,6 +4,7 @@ import { cn } from "../smoothui/cn";
 import ContentSkeleton from "../smoothui/components/content-skeleton";
 import MotionSwitch from "../smoothui/components/motion-switch";
 import RollingText from "../smoothui/components/rolling-text";
+import { post } from "../data/live";
 import { activityFor } from "../data/sample";
 import { useStore } from "../data/store";
 import { Artwork } from "./artwork";
@@ -19,7 +20,7 @@ const transport =
   "focus-ring state-transition grid size-9 place-items-center rounded-full text-foreground outline-none hover:bg-muted active:bg-track";
 
 function Player() {
-  const { playing, scene, setPlaying, skip, track } = useStore();
+  const { live, playing, scene, setPlaying, skip, track } = useStore();
   const loading = scene === "connecting";
   const [elapsed, setElapsed] = useState(track.start);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -33,14 +34,14 @@ function Player() {
   }, [track.id]);
 
   useEffect(() => {
-    if (!playing) {
+    if (!playing || live) {
       return;
     }
     const timer = window.setInterval(() => setElapsed((at) => at + 1), 1000);
     return () => window.clearInterval(timer);
   }, [playing]);
   useEffect(() => {
-    if (elapsed >= track.length) {
+    if (!live && elapsed >= track.length) {
       skip(1);
     }
   }, [elapsed, track.length, skip]);
@@ -48,13 +49,13 @@ function Player() {
   const go = (by: 1 | -1) => {
     setDirection(by);
     // Like Music: back to the start first, then to the track before.
-    if (by === -1 && elapsed > 3) {
+    if (!live && by === -1 && elapsed > 3) {
       setElapsed(0);
       return;
     }
     skip(by);
   };
-  const at = Math.min(elapsed, track.length);
+  const at = Math.min(live ? live.position : elapsed, track.length);
 
   return (
     <div className="flex h-[164px] gap-4 p-4">
@@ -66,7 +67,7 @@ function Player() {
           scene={track.id}
         >
           <div className="size-[132px]">
-            <Artwork track={track} />
+            <Artwork image={live?.artwork} track={track} />
           </div>
         </MotionSwitch>
       </ContentSkeleton>
@@ -102,7 +103,9 @@ function Player() {
               className="line-slider min-w-0"
               max={track.length}
               min={0}
-              onChange={(event) => setElapsed(Number(event.target.value))}
+              onChange={(event) =>
+                live ? post({ type: "seek", value: Number(event.target.value) }) : setElapsed(Number(event.target.value))
+              }
               step={5}
               style={{ "--at": `${(at / track.length) * 100}%` } as CSSProperties}
               type="range"
@@ -134,15 +137,15 @@ function Player() {
 }
 
 export function Activity({ rows }: { rows: number }) {
-  const { scene, offReason } = useStore();
+  const { live, scene, offReason } = useStore();
   return (
     <ol data-slot="activity">
-      {activityFor(scene, offReason)
+      {(live ? live.activity : activityFor(scene, offReason))
         .slice(0, rows)
         .map(({ time, text }, index) => (
           <li
             className={cn("flex h-(--row,28px) items-center gap-4 text-xs", index === 0 ? "text-foreground" : "text-muted-foreground")}
-            key={`${time}-${text}`}
+            key={`${index}-${time}-${text}`}
           >
             <time className="w-8">{time}</time>
             {text}

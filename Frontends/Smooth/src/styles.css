@@ -302,6 +302,12 @@
 }
 
 @layer base {
+  .live body {
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+  }
   body {
     @apply bg-background font-sans text-foreground text-sm font-normal antialiased;
     font-feature-settings: "tnum";
@@ -376,6 +382,14 @@
 }
 .tone-light {
   background: radial-gradient(circle, var(--tint) 0, color-mix(in oklab, var(--tint) 45%, transparent) 38%, transparent 70%);
+}
+
+/* The puck: a dot of colour with a pale rim, lifted a little off the pad. */
+.tone-puck {
+  box-shadow:
+    0 0 0 3.5px var(--card),
+    0 0 0 4px var(--input),
+    0 6px 14px -2px color-mix(in oklab, var(--tint) 55%, transparent);
 }
 
 /* A fader cap stands a little proud of the chart. */

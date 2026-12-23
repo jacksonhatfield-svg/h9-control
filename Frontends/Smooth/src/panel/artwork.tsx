@@ -75,10 +75,28 @@ function Bakerman() {
   );
 }
 
-const ART = { bakerman: Bakerman, moan: Moan, riverside: Riverside };
+/** For a real track that came with no picture: rings in its own colour. */
+function Plain() {
+  return (
+    <>
+      <rect fill="oklch(0.24 0.03 var(--art-hue, 80))" height="240" width="240" />
+      <g fill="none" stroke="var(--tint)" strokeWidth="10">
+        {[24, 48, 72, 96].map((radius) => (
+          <circle cx="120" cy="120" key={radius} opacity={1 - radius / 140} r={radius} />
+        ))}
+      </g>
+      <circle cx="120" cy="120" fill="#f1ebde" r="6" />
+    </>
+  );
+}
 
-export function Artwork({ track }: { track: Track }) {
-  const Art = ART[track.id];
+const ART: Record<string, () => React.ReactNode> = { bakerman: Bakerman, moan: Moan, riverside: Riverside };
+
+export function Artwork({ image, track }: { image?: string | null; track: Track }) {
+  if (image) {
+    return <img alt="" className="block size-full object-cover" draggable={false} src={image} />;
+  }
+  const Art = ART[track.id] ?? Plain;
   return (
     <svg aria-hidden="true" className="block size-full" viewBox="0 0 240 240">
       <Art />

@@ -86,7 +86,8 @@ function Day() {
 const BUDS = ["Left", "Right", "Case"] as const;
 
 export function BatteryReadout() {
-  const { battery, charge, pair, scene } = useStore();
+  const { battery, charge, live, pair, scene } = useStore();
+  const unread = live !== null && !live.batteryKnown;
   const low = scene === "low";
   const away = scene === "off" || scene === "reconnecting";
   const three = charge.length > 1;
@@ -104,7 +105,7 @@ export function BatteryReadout() {
         )
       }
       label="Battery"
-      loading={scene === "connecting"}
+      loading={scene === "connecting" || unread}
       note={
         three ? (
           <span className="grid grid-cols-3 gap-2">
@@ -128,7 +129,7 @@ export function BatteryReadout() {
 
 /** Noise cancelling while connected; the countdown while it is reconnecting. */
 export function SecondReadout() {
-  const { noiseCancelling, pair, scene, secondsLeft } = useStore();
+  const { live, noiseCancelling, pair, scene, secondsLeft } = useStore();
   const shared = { loading: scene === "connecting" };
   if (scene === "reconnecting") {
     return (
@@ -151,17 +152,17 @@ export function SecondReadout() {
     return (
       <Readout
         {...shared}
-        instrument={<Day />}
+        instrument={live ? <Level share={0} /> : <Day />}
         label="Last connected"
-        note="Today, for 32 minutes"
-        value="16:52"
+        note={live ? (live.lastSeen ? "Today" : "Not since this app opened") : "Today, for 32 minutes"}
+        value={live ? (live.lastSeen ?? "–") : "16:52"}
         valueKey="last"
       />
     );
   }
   return (
     <Readout
-      {...shared}
+      loading={shared.loading || (live !== null && !live.noiseKnown)}
       instrument={<AmbientLine quiet={noiseCancelling} />}
       label="Noise cancelling"
       note={pair.gesture}

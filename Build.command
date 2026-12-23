@@ -12,10 +12,12 @@ app="$work/H9 Control.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Resources/Info.plist "$app/Contents/"
 cp Resources/Headphones.icns "$app/Contents/Resources/"
+# The panel is the built Smooth frontend, one file. Rebuild it with npm run build in Frontends/Smooth.
+cp Frontends/Smooth/preview.html "$app/Contents/Resources/Panel.html"
 /usr/bin/xcrun clang -std=c11 -Wall -Wextra Source/Test.c -o "$work/test"
 "$work/test"
 /usr/bin/xcrun clang -fobjc-arc -fblocks -Os -mmacosx-version-min=12.0 Source/H9.m \
-    -framework Cocoa -framework IOBluetooth -framework CoreBluetooth -framework CoreAudio -framework Carbon \
+    -framework Cocoa -framework IOBluetooth -framework CoreBluetooth -framework CoreAudio -framework Carbon -framework WebKit -framework ServiceManagement \
     -o "$app/Contents/MacOS/H9Control"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict "$app"

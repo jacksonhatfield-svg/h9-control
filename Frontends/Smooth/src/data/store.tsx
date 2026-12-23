@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { coloursFor, hueFromWords, LIVE, post, useBridge } from "./live";
 import {
   AS_RECORDED,
   HEADPHONES,
@@ -19,9 +20,27 @@ import {
   type SceneId,
   SCENES,
   type Sound,
+  type HistoryEvent,
   type Track,
   TRACKS,
 } from "./sample";
+
+/** What only the Mac app knows. Null in the preview. */
+export interface Live {
+  /** False until the headphones have answered. */
+  batteryKnown: boolean;
+  noiseKnown: boolean;
+  since: string | null;
+  lastSeen: string | null;
+  /** Seconds into the track. */
+  position: number;
+  /** Whether Music has a track at all. */
+  music: boolean;
+  artwork: string | null;
+  activity: HistoryEvent[];
+  devices: { label: string; value: string }[];
+  device: string | null;
+}
 
 const RETRY_SECONDS = 30;
 const CONNECT_MS = 2400;
@@ -58,6 +77,7 @@ export interface Options {
 }
 
 interface Store {
+  live: Live | null;
   options: Options;
   setOption: <Key extends keyof Options>(key: Key, value: Options[Key]) => void;
   scene: SceneId;
@@ -108,6 +128,8 @@ interface Store {
 }
 
 const Context = createContext<Store | null>(null);
+
+const NOTHING = { album: "", artist: "Open Music to start", length: 1, playing: false, position: 0, title: "Nothing playing" };
 
 export function useStore() {
   const store = useContext(Context);
@@ -245,19 +267,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [enter]
   );
 
-  useLayoutEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
-  useLayoutEffect(() => {
-    const { style } = document.documentElement;
-    const [light, chroma, hue] = track.tint;
-    style.setProperty("--art-light", String(light));
-    style.setProperty("--art-chroma", String(chroma));
-    style.setProperty("--art-hue", String(hue));
-    // No music on these headphones, no colour.
-    style.setProperty("--art-colour", scene === "off" ? "0" : "1");
-  }, [track.tint, scene]);
   useEffect(() => {
+    if (LIVE) {
+      return;
+    }
     const hash = `#${[scene, view !== "main" && view, view === "sound" && look === "terrain" && look, pairId === "airpods" && pairId, dark && "dark"].filter(Boolean).join("&")}`;
     try {
       window.history.replaceState(null, "", hash);
@@ -267,6 +280,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [scene, view, look, pairId, dark]);
   useEffect(() => {
     const follow = () => {
+      if (LIVE) {
+        return;
+      }
       const next = readHash();
       setScene(next.scene);
       setView(next.view);
@@ -278,8 +294,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("hashchange", follow);
   }, [setScene]);
 
-  const store = useMemo<Store>(
+  const sample = useMemo<Store>(
     () => ({
+      live: null,
       scene,
       setScene,
       connected,
@@ -378,6 +395,111 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       island,
     ]
   );
+
+  // Inside the Mac app, what it reports replaces the sample; what you do is sent back to it.
+  const bridge = useBridge();
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = () => setSystemDark(media.matches);
+    media.addEventListener("change", follow);
+    return () => media.removeEventListener("change", follow);
+  }, []);
+  const [nudged, setNudged] = useState<{ volume: number; until: number } | null>(null);
+
+  const store = useMemo<Store>(() => {
+    const now = bridge.state;
+    if (!LIVE) {
+      return sample;
+    }
+    if (!now) {
+      // The app has not spoken yet: show the panel waiting.
+      return { ...sample, connected: false, island: null, live: null, playing: false, scene: "connecting" };
+    }
+    const music = now.music ?? NOTHING;
+    const up = now.phase === "connected";
+    const battery = now.battery ?? 0;
+    const hours = Math.max(1, Math.round((battery / 100) * 14));
+    const words = `${music.artist} ${music.album || music.title}`;
+    const liveTrack: Track = {
+      album: music.album,
+      artist: music.artist,
+      bpm: 96,
+      id: `${music.title}|${music.artist}|${music.album}`,
+      length: Math.max(1, music.length),
+      start: 0,
+      title: music.title,
+      ...(bridge.colours ?? coloursFor(hueFromWords(words), now.music && !bridge.artwork ? 1 : 0)),
+    };
+    const appearance = now.options.appearance;
+    return {
+      ...sample,
+      act: () => post({ type: "act" }),
+      battery,
+      charge: [battery],
+      chooseHeadphones: (value) => post({ type: "choose", value }),
+      connected: up,
+      dark: appearance === "auto" ? systemDark : appearance === "dark",
+      holdIsland: (held) => post({ held: Boolean(held), type: "hold" }),
+      island: now.island,
+      live: {
+        activity: now.activity,
+        artwork: bridge.artwork,
+        batteryKnown: now.battery !== null,
+        device: now.device,
+        devices: now.devices,
+        lastSeen: now.lastSeen,
+        music: now.music !== null,
+        noiseKnown: now.noiseCancelling !== null,
+        position: music.position,
+        since: now.since,
+      },
+      noiseCancelling: now.noiseCancelling ?? false,
+      offReason: now.offReason,
+      options: now.options,
+      pair: {
+        charge: { low: [battery], normal: [battery] },
+        gesture: "Swipe ear cup to change",
+        label: now.name,
+        openMode: "Off",
+        timeLeft: { low: `Under ${Math.max(2, hours + 1)} hours left`, normal: `About ${hours} hour${hours === 1 ? "" : "s"} left` },
+        value: "h9",
+      },
+      playing: up && music.playing,
+      replay: () => undefined,
+      scene: now.phase !== "connected" ? now.phase : now.battery !== null && battery <= now.options.warnAt ? "low" : music.playing ? "playing" : "paused",
+      secondsLeft: now.secondsLeft,
+      setDark: () => undefined,
+      setOpen: (next) => next || post({ type: "close" }),
+      setOption: (key, value) => post({ key, type: "option", value }),
+      setPlaying: () => post({ type: "playPause" }),
+      setScene: () => undefined,
+      setSetting: (key, on) => post({ key, on, type: "setting" }),
+      setVolume: (value) => {
+        // Show it at once; the Mac's own answer follows.
+        setNudged({ until: Date.now() + 1500, volume: value });
+        post({ type: "volume", value });
+      },
+      settings: now.settings,
+      skip: (by) => post({ type: by === 1 ? "next" : "previous" }),
+      swipe: () => undefined,
+      track: liveTrack,
+      volume: nudged && nudged.until > Date.now() ? nudged.volume : now.volume,
+    };
+  }, [sample, bridge.state, bridge.artwork, bridge.colours, systemDark, nudged]);
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("dark", store.dark);
+  }, [store.dark]);
+  const [tintLight, tintChroma, tintHue] = store.track.tint;
+  useLayoutEffect(() => {
+    const { style } = document.documentElement;
+    style.setProperty("--art-light", String(tintLight));
+    style.setProperty("--art-chroma", String(tintChroma));
+    style.setProperty("--art-hue", String(tintHue));
+    // No music on these headphones, no colour.
+    style.setProperty("--art-colour", store.scene === "off" ? "0" : "1");
+  }, [tintLight, tintChroma, tintHue, store.scene]);
 
   return <Context value={store}>{children}</Context>;
 }

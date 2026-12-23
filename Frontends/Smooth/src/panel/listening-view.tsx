@@ -33,7 +33,7 @@ const PLOT = 196;
 
 /** A week on this Mac. Point at a day, or choose it, to see that day alone. */
 export function ListeningView() {
-  const { pair } = useStore();
+  const { live, pair } = useStore();
   const week = WEEK[pair.value];
   const [chosen, setChosen] = useState<number | null>(null);
   const [pointed, setPointed] = useState<number | null>(null);
@@ -117,7 +117,8 @@ export function ListeningView() {
           </div>
         ))}
       </dl>
-      <p className="mx-6 mt-auto mb-6 text-muted-foreground text-xs">{pair.label}, on this Mac only</p>
+      <p className="mx-6 mt-auto mb-6 text-muted-foreground text-xs">{live ? "Sample figures. Counting starts in a later build" : `${pair.label}, on this Mac only`}
+      </p>
     </div>
   );
 }

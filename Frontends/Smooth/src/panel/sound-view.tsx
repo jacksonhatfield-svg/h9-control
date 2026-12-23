@@ -15,7 +15,7 @@ const LOOKS = [
 ] as const;
 
 export function SoundView() {
-  const { comparing, connected, look, pair, playing, presets, removePreset, savePreset, setComparing, setLook, setSound, sound, track } =
+  const { comparing, connected, live, look, pair, playing, presets, removePreset, savePreset, setComparing, setLook, setSound, sound, track } =
     useStore();
   const [naming, setNaming] = useState<string | null>(null);
   const points = [...STARTING_POINTS, ...presets];
@@ -128,16 +128,14 @@ export function SoundView() {
 
       <div className="mx-6 mt-auto mb-6 flex items-center justify-between">
         <p className="text-muted-foreground text-xs">
-          Saved for {pair.label}
+          {live ? "A picture for now" : `Saved for ${pair.label}`}
           <br />
-          Only changes sound from this Mac
+          {live ? "It doesn’t change the sound yet" : "Only changes sound from this Mac"}
         </p>
+        {/* No pill: the C key itself, drawn like the ones in Settings, and what holding it does. */}
         <button
           aria-pressed={comparing}
-          className={cn(
-            "focus-ring h-11 touch-none select-none rounded-full bg-card px-5 shadow-pearl outline-none transition-[background-color,color,transform] active:scale-[0.98] disabled:cursor-default disabled:opacity-45",
-            comparing && "bg-foreground text-panel"
-          )}
+          className="group focus-ring flex h-10 touch-none select-none items-center gap-3 rounded-sm text-muted-foreground outline-none transition-colors hover:text-foreground disabled:cursor-default disabled:opacity-45 aria-pressed:text-foreground"
           data-slot="compare"
           disabled={flat && !comparing}
           onBlur={() => setComparing(false)}
@@ -156,8 +154,15 @@ export function SoundView() {
           onPointerUp={() => setComparing(false)}
           type="button"
         >
-          Hold to compare
-          <kbd className={cn("ml-3 font-sans text-xs", comparing ? "text-panel/70" : "text-muted-foreground")}>C</kbd>
+          {comparing ? "As recorded" : "Hold to compare"}
+          <kbd
+            className={cn(
+              "grid size-8 place-items-center rounded-[5px] bg-linear-to-b from-key-top to-key-face font-sans text-foreground text-xs shadow-key-small transition-[transform,box-shadow]",
+              comparing ? "translate-y-[3px] shadow-key-small-down" : "group-active:translate-y-[3px]"
+            )}
+          >
+            C
+          </kbd>
         </button>
       </div>
     </div>

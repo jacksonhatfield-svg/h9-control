@@ -12,7 +12,8 @@ export const SCENES: readonly { id: SceneId; label: string }[] = [
 ];
 
 export interface Track {
-  id: "riverside" | "moan" | "bakerman";
+  /** One of the three sample sleeves, or whatever names a real track. */
+  id: string;
   title: string;
   artist: string;
   album: string;

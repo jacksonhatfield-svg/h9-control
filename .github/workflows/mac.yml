@@ -1,7 +1,7 @@
 name: Mac build
 on:
   push:
-    paths: ["Source/**", "Resources/**", "Frontends/Apple/**", "*.command", ".github/workflows/mac.yml"]
+    paths: ["Source/**", "Resources/**", "Frontends/Apple/**", "Frontends/Smooth/preview.html", "*.command", ".github/workflows/mac.yml"]
 permissions:
   contents: read
 concurrency:

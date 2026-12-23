@@ -137,11 +137,12 @@ export function Tone({ active, onActive }: { active: number | null; onActive: (p
           role="slider"
           tabIndex={0}
         >
+          {/* A dot of the artwork's colour, ringed in the card's own. Nothing dark. */}
           <span className="absolute -top-6 -left-6 grid size-12 place-items-center rounded-full">
             <span
               className={cn(
-                "spun size-11 rounded-full shadow-disc outline-1 outline-transparent outline-offset-4 transition-[outline-color,transform] group-focus-visible:outline-ring",
-                active !== null && "scale-110"
+                "tone-puck size-7 rounded-full bg-tint outline-2 outline-transparent outline-offset-4 transition-[outline-color,transform] group-focus-visible:outline-ring",
+                active !== null && "scale-115"
               )}
             />
           </span>

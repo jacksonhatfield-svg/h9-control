@@ -20,10 +20,12 @@ const OFF_NOTE = {
 
 /** The product, a name and one line of state. Type keeps to the left column. */
 export function Hero() {
-  const { connected, offReason, pair, scene } = useStore();
+  const { connected, live, offReason, pair, scene } = useStore();
   const [first, ...rest] = pair.label.split(" ");
   const [status, note] = STATUS[scene];
-  const detail = scene === "off" ? OFF_NOTE[offReason] : note;
+  const real =
+    scene === "reconnecting" ? live?.lastSeen && `Dropped at ${live.lastSeen}` : connected ? live?.since && `Since ${live.since}` : "";
+  const detail = scene === "off" ? OFF_NOTE[offReason] : live ? real || "" : note;
 
   return (
     <header className="relative h-[296px]" data-slot="hero">

@@ -127,7 +127,7 @@ function Row({
 }
 
 export function SettingsView({ held }: { held: string | null }) {
-  const { chooseHeadphones, options, pair, setOption, setSetting, settings } = useStore();
+  const { chooseHeadphones, live, options, pair, setOption, setSetting, settings } = useStore();
   const [list, setList] = useState<(typeof LISTS)[number]["value"]>("switches");
   const [pointed, setPointed] = useState<string | null>(null);
   const lit = held ?? pointed;
@@ -195,7 +195,7 @@ export function SettingsView({ held }: { held: string | null }) {
     {
       element: (
         <Option label="Firmware">
-          <span className="text-muted-foreground tabular-nums">{pair.value === "h9" ? "5.0.1" : "6F21"}</span>
+          <span className="text-muted-foreground tabular-nums">{live ? "–" : pair.value === "h9" ? "5.0.1" : "6F21"}</span>
         </Option>
       ),
       id: "firmware",
@@ -240,10 +240,10 @@ export function SettingsView({ held }: { held: string | null }) {
         <ResponsiveCombobox
           className="mt-3"
           label="Headphones"
-          onValueChange={(value) => value && value !== pair.value && chooseHeadphones(value)}
-          options={[...HEADPHONES]}
+          onValueChange={(value) => value && value !== (live ? live.device : pair.value) && chooseHeadphones(value)}
+          options={live ? live.devices : [...HEADPHONES]}
           placeholder="Choose a pair"
-          value={pair.value}
+          value={live ? (live.device ?? "") : pair.value}
         />
         <div className="mt-6 max-[431px]:[zoom:0.84]">
           <Keyboard held={held} onPoint={setPointed} />

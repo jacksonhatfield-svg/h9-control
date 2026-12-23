@@ -4,7 +4,8 @@ A macOS menu bar app for first-generation Beoplay H9 headphones. The aim is the 
 
 ## Working here
 
-- `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreAudio, Carbon hotkey).
+- `Source/H9.m`: the app, in one Objective-C file (AppKit, IOBluetooth, CoreBluetooth, CoreAudio, WebKit, Carbon hotkey). It shows the Smooth panel in a web view and feeds it real values. A secondary click on the menu bar item opens the old plain menu.
+- The panel is `Frontends/Smooth/preview.html`, copied into the app as `Panel.html`. The same file is the preview in a browser. `Frontends/Smooth/src/data/live.ts` is the line between the two: the app calls `window.h9.receive(state)`, the panel posts messages back. Run `npm run build` in `Frontends/Smooth` before `Build.command` when the frontend changes.
 - `Source/Recovery.h`: the connection state machine, in portable C with no Bluetooth calls. Tests are in `Source/Test.c`.
 - `Source/Probe.m`: a read-only survey of the headphones. Run it with `bash Probe.command`, or add `watch` to log changes.
 - `Frontends/`: the chosen Smooth prototype and the Apple alternative, with a shared brief. Both use sample data. Open `Frontends/Smooth/preview.html`, or run `bash Frontends/Apple/Run.command` on a Mac.
@@ -61,6 +62,8 @@ The B&O iPhone app still controls this pair. It offers listening modes and a bri
 - The Mac centrepiece is a small, well-made panel opened from the menu bar. Use Apple's macOS 27 design kit for structure, menus and accessibility, with our own look on top. It must not look like generic AI-generated UI.
 - Design language: Swiss functionality meets bold Danish design and engineering, with callbacks to 1970s B&O such as the Beogram 3000. No character or mascot.
 - The owner likes the SmoothUI components (smoothui.dev). They are React, so recreate the motion natively instead of importing them. Keep interface motion under 0.3 seconds and respect Reduce Motion.
+- The Smooth design becomes the Mac app through a web view, not a SwiftUI rebuild. The owner chose this in round 4. The first build is the main panel, island and Settings on real data; Sound and Listening are shown but say they are not live.
+- The app reads battery (`2A19`) and the status value by asking every few seconds. It never subscribes and never writes to the headphones.
 - The Smooth frontend is the chosen direction, with changes to come. `Frontends/Apple` stays for reference; don't develop it further.
 - EQ runs on the Mac, never on the headphones. It has five named parts, not frequencies, and each pair keeps its own sound.
 - Supported pairs: Beoplay H9 and first-generation AirPods Pro.
@@ -111,19 +114,24 @@ Round 4 of Smooth. The owner approved round 3 and asked for two changes before t
 - Stage becomes a normal two-axis, four-quarter EQ pad where presets can be saved. Done as Tone. Each place on the pad is one sound; a sound made on the faders shows at its nearest place
 - the Music bars on Listening must not be black, and should be more colourful. The chart now has three fixed colours (red, blue, yellow) that don't change with the track
 
-The owner may scan the headphones with Polycam later; it is not part of this round. Ask for a GLB with textures in `Frontends/Shared/`. Use it to re-render the hero, side and top images with `render.py`, and to correct the model's shape and colour.
+- the black disc on the Tone pad was hated: it is now a dot of the artwork's colour with a pale rim. No dark tokens on the pad
+- the white "Hold to compare" pill was hated: it is now plain words beside a drawn C key
+
+The owner may scan the headphones with Polycam later; it is not part of this round.
+
+First live build, untried on a Mac when written. To check with the headphones: the panel opens under the menu bar item and closes on a click outside; battery and noise cancelling fill in within a few seconds; Music's track, position and sleeve appear after allowing automation; the island drops for connect, low battery, reconnecting and hand over; volume follows the Mac. Ask for a GLB with textures in `Frontends/Shared/`. Use it to re-render the hero, side and top images with `render.py`, and to correct the model's shape and colour.
 
 ## Possible features
 
 | Feature | Status |
 | --- | --- |
 | Exact battery level, with a low-battery warning | Ready to build |
-| Menu bar panel | Agreed. Needs design |
+| Menu bar panel | Built as a web view on real data. Untried on a Mac |
 | Noise cancelling state | Found. Confirm which value means on, then build |
 | Noise cancelling switch | Blocked until we observe the B&O app writing it. Check whether the app has this switch |
 | B&O listening modes as simple menu choices | Needs decoding. Low priority |
 | Battery history and time remaining | Follows battery level |
-| Now playing from Apple Music, with rolling text | Wanted. Prototype first |
+| Now playing from Apple Music, with rolling text | Built with AppleScript. Needs the automation prompt allowed. Untried |
 | Ripple mesh music visualiser | Parked |
 | Mac EQ, as Tone and Terrain, with saved sounds | Prototyped. Needs Apple's audio taps (macOS 14.2 or later) |
 | Sound pictures in time with the song | Prototyped with sample tempos. Apple Music only gives a tempo when the track's own data has one, so count beats from the audio tap instead |
@@ -139,7 +147,6 @@ The owner may scan the headphones with Polycam later; it is not part of this rou
 
 - What should the Sound starting points be?
 - "General" or "Settings" for the third list in Settings?
-- How does the Smooth design become a Mac app? It is React: either rebuild it in SwiftUI or show it in a web view.
 - Does the rendered headphone match the owner's pair, and what colour is it? It was modelled in black without reference photos.
 - Does the B&O app have a noise cancelling switch, and does `01` mean on?
 - Which minimum macOS version? The custom look no longer depends on macOS 26.

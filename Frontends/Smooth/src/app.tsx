@@ -1,3 +1,4 @@
+import { LIVE, WINDOW } from "./data/live";
 import { StoreProvider } from "./data/store";
 import { Island } from "./panel/island";
 import { Panel } from "./panel/panel";
@@ -5,6 +6,20 @@ import { PreviewControls } from "./preview/controls";
 import { MenuBar } from "./preview/menu-bar";
 
 export function App() {
+  // Inside the Mac app there are two windows: the panel, and the island under the menu bar.
+  if (LIVE) {
+    return (
+      <StoreProvider>
+        {WINDOW === "island" ? (
+          <Island />
+        ) : (
+          <main className="flex justify-center pt-2">
+            <Panel />
+          </main>
+        )}
+      </StoreProvider>
+    );
+  }
   return (
     <StoreProvider>
       <MenuBar />
