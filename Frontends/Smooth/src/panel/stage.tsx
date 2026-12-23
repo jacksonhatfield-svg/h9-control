@@ -35,8 +35,8 @@ export function Stage({ active, onActive }: { active: number | null; onActive: (
   const labels = useRef<(HTMLSpanElement | null)[]>([]);
   const shape = useRef<SVGPathElement>(null);
 
-  useSoundLoop(({ energy, sound, time }) => {
-    const levels = levelsAt(time);
+  useSoundLoop(({ bpm, energy, sound, time }) => {
+    const levels = levelsAt(time, bpm);
     const points = sound.map((value, part) => {
       const at = place(part, radius(value));
       const handle = handles.current[part];

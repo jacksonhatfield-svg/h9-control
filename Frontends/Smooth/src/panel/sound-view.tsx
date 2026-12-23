@@ -15,7 +15,7 @@ const LOOKS = [
 ] as const;
 
 export function SoundView() {
-  const { comparing, look, pair, setComparing, setLook, setSound, sound } = useStore();
+  const { comparing, connected, look, pair, playing, setComparing, setLook, setSound, sound, track } = useStore();
   const [active, setActive] = useState<number | null>(null);
   const start = STARTING_POINTS.find((point) => point.sound.every((value, part) => value === sound[part]));
   const Look = look === "stage" ? Stage : Terrain;
@@ -33,13 +33,21 @@ export function SoundView() {
 
       <div className="mx-6 flex h-[72px] items-end justify-between border-border border-b pb-4" data-slot="sound-readout">
         {active === null ? (
-          <p className="text-muted-foreground">
-            {comparing
-              ? "This is how it was recorded."
-              : look === "stage"
-                ? "Bring a sound closer to hear more of it."
-                : "Lift the front edge to hear more of a sound."}
-          </p>
+          <>
+            <p className="text-muted-foreground">
+              {comparing
+                ? "This is how it was recorded."
+                : look === "stage"
+                  ? "Bring a sound closer to hear more of it."
+                  : "Raise a fader to hear more of a sound."}
+            </p>
+            {/* What the picture keeps time with. */}
+            {connected && playing ? (
+              <p className="text-muted-foreground tabular-nums" data-slot="tempo">
+                {track.bpm} bpm
+              </p>
+            ) : null}
+          </>
         ) : (
           <>
             <p className="font-light text-3xl">{PARTS[active]}</p>

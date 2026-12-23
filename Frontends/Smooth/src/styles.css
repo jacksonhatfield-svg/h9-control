@@ -172,14 +172,15 @@
   --input: oklch(0.2 0.002 80 / 0.16);
   --track: oklch(0.2 0.002 80 / 0.14);
   --ring: oklch(0.45 0.002 80);
-  --lamp: oklch(0.72 0.15 150);
+  --lamp: oklch(0.72 0.21 148);
+  --lamp-wait: oklch(0.76 0.17 68);
   --low: oklch(0.525 0.185 28);
   --well: oklch(0.885 0.002 80);
   --key-top: oklch(0.985 0.001 80);
   --key-face: oklch(0.945 0.0015 80);
   --key-edge: oklch(0.77 0.002 80);
   --thumb: #fff;
-  --tint: oklch(0.6 calc(0.095 * var(--art-colour, 1)) var(--art-hue, 80));
+  --tint: oklch(var(--art-light, 0.62) calc(var(--art-chroma, 0.13) * var(--art-colour, 1)) var(--art-hue, 80));
   --glow: color-mix(in oklch, var(--tint) 80%, transparent);
   --pearl: oklch(0.985 0.001 80);
   --on-pearl: oklch(1 0 0);
@@ -190,8 +191,8 @@
     0 0 0 0.5px oklch(0.2 0 0 / 0.16), 0 2px 6px oklch(0.2 0 0 / 0.05),
     0 24px 64px -12px oklch(0.2 0 0 / 0.28);
   --pearl-shadow:
-    0 0 0 0.5px oklch(0.2 0 0 / 0.16), 0 1px 2px oklch(0.2 0 0 / 0.1),
-    0 6px 16px -8px oklch(0.2 0 0 / 0.22);
+    inset 0 1px 0 oklch(1 0 0), 0 0 0 0.5px oklch(0.2 0 0 / 0.14), 0 1px 2px oklch(0.2 0 0 / 0.06),
+    0 8px 20px -10px oklch(0.2 0 0 / 0.25);
   --well-shadow: inset 0 1px 3px oklch(0.2 0 0 / 0.2), inset 0 0 0 0.5px oklch(0.2 0 0 / 0.1), 0 1px 0 oklch(1 0 0 / 0.8);
   --key-shadow:
     inset 0 1px 0 oklch(1 0 0), 0 0 0 0.5px oklch(0.2 0 0 / 0.18),
@@ -209,7 +210,7 @@
   --spun-b: oklch(0.3 0 0);
   --spun-c: oklch(0.56 0.003 80);
   --spun-rim: oklch(0.1 0 0);
-  --frost: oklch(0.955 0.002 60 / 0.42);
+  --frost: oklch(0.965 0.002 60 / 0.34);
   transition: --tint 300ms var(--ease-out);
 }
 
@@ -223,18 +224,19 @@
   --popover-foreground: oklch(0.95 0.001 80);
   --foreground: oklch(0.95 0.001 80);
   --muted: oklch(1 0 0 / 0.08);
-  --muted-foreground: oklch(0.8 0.002 80);
+  --muted-foreground: oklch(0.87 0.002 80);
   --border: oklch(1 0 0 / 0.085);
   --input: oklch(1 0 0 / 0.18);
   --track: oklch(1 0 0 / 0.18);
   --ring: oklch(0.8 0.002 80);
-  --lamp: oklch(0.8 0.16 150);
+  --lamp: oklch(0.82 0.21 148);
+  --lamp-wait: oklch(0.82 0.16 72);
   --low: oklch(0.71 0.16 28);
   --well: oklch(0.155 0.001 80);
   --key-top: oklch(0.36 0.0015 80);
   --key-face: oklch(0.305 0.0015 80);
   --key-edge: oklch(0.255 0.0015 80);
-  --tint: oklch(0.74 calc(0.085 * var(--art-colour, 1)) var(--art-hue, 80));
+  --tint: oklch(calc(var(--art-light, 0.62) + 0.12) calc(var(--art-chroma, 0.13) * var(--art-colour, 1)) var(--art-hue, 80));
   --pearl: oklch(0.31 0.0015 80);
   --on-pearl: oklch(1 0 0 / 0.28);
   --pearl-a: color-mix(in oklab, var(--tint) 62%, oklch(0.3 0 0));
@@ -244,7 +246,7 @@
     0 0 0 0.5px oklch(0 0 0 / 0.7), inset 0 0 0 0.5px oklch(1 0 0 / 0.16),
     0 24px 72px -8px oklch(0 0 0 / 0.7);
   --pearl-shadow:
-    0 0 0 0.5px oklch(0 0 0 / 0.5), 0 1px 2px oklch(0 0 0 / 0.3),
+    inset 0 1px 0 oklch(1 0 0 / 0.12), 0 0 0 0.5px oklch(0 0 0 / 0.5), 0 1px 2px oklch(0 0 0 / 0.3),
     0 8px 18px -8px oklch(0 0 0 / 0.5);
   --well-shadow: inset 0 2px 4px oklch(0 0 0 / 0.6), inset 0 0 0 0.5px oklch(0 0 0 / 0.5), 0 1px 0 oklch(1 0 0 / 0.07);
   --key-shadow:
@@ -263,7 +265,7 @@
   --spun-b: oklch(0.76 0.002 80);
   --spun-c: oklch(0.97 0.001 80);
   --spun-rim: oklch(0.45 0 0);
-  --frost: oklch(0.175 0.0015 80 / 0.62);
+  --frost: oklch(0.175 0.0015 80 / 0.56);
 }
 
 /* ---------- SmoothUI's shared utilities ---------- */
@@ -318,6 +320,57 @@
       var(--spun-a), var(--spun-b) 9%, var(--spun-c) 21%, var(--spun-b) 34%, var(--spun-a) 47%, var(--spun-b) 58%,
       var(--spun-c) 72%, var(--spun-b) 86%, var(--spun-a)
     );
+}
+
+/* The pearl's sheen: strongest at the two ends, gone behind the words. */
+.pearl-sheen {
+  opacity: 0.5;
+  mask-image: radial-gradient(ellipse 62% 160% at 50% 50%, transparent 38%, #000 100%);
+}
+
+/* A small lamp beside the state. It breathes while the link is up. */
+.lamp {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lamp-colour, var(--lamp));
+  box-shadow: 0 0 4px 0 color-mix(in oklab, var(--lamp-colour, var(--lamp)) 60%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--lamp-colour, var(--lamp)) 0 30%, transparent 70%);
+    animation: lamp var(--lamp-beat, 2.6s) ease-in-out infinite;
+  }
+}
+@keyframes lamp {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.35);
+  }
+}
+
+/* A fader cap stands a little proud of the chart. */
+.fader-cap {
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.25) inset, 0 3px 6px -1px oklch(0 0 0 / 0.35);
+}
+
+/* The island's badge for the H9: the ear cup's disc, drawn so it stays sharp. */
+.island-disc {
+  --spun-a: oklch(0.3 0 0);
+  --spun-b: oklch(0.44 0 0);
+  --spun-c: oklch(0.86 0.002 80);
+  --spun-rim: oklch(0.14 0 0);
+  box-shadow: inset 0 0 0 0.5px oklch(1 0 0 / 0.3), inset 0 0 0 1.5px oklch(0 0 0 / 0.5);
 }
 
 /* Frost over the aurora: a little blur, a darker veil, clearer towards the top. */
@@ -385,6 +438,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lamp::after {
+    animation: none;
+    opacity: 0.45;
+    transform: scale(1.3);
+  }
   *,
   ::before,
   ::after {

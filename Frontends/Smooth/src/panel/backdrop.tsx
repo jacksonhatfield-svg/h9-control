@@ -11,7 +11,7 @@ export function Backdrop() {
   const reduce = useReducedMotion();
   const lit = settings.aurora && connected;
   // Small type sits straight on the light in the other views, so it steps back there.
-  const strength = (playing ? 1 : 0.45) * (view === "main" ? (dark ? 0.72 : 0.9) : dark ? 0.34 : 0.72);
+  const strength = (playing ? 1 : 0.45) * (view === "main" ? (dark ? 0.62 : 0.9) : dark ? 0.38 : 0.72);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" data-slot="backdrop">
       {/* The source sits below the bottom edge, so only the beams come up. */}
@@ -19,7 +19,7 @@ export function Backdrop() {
         bands={4}
         blur={0.55}
         className="absolute inset-x-[-12%] top-[-3%] bottom-[-34%] [&>div]:!absolute [&>div]:inset-0"
-        colors={[...track.light]}
+        colors={[...((dark && track.night) || track.light)]}
         ink={!dark}
         intensity={lit ? strength : 0}
         speed={lit && playing && !reduce ? 0.55 : 0}

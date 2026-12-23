@@ -94,6 +94,20 @@ Round 2 of Smooth. The owner asked for, and got as a first draft:
 
 Secondary text sits straight on the aurora, so check contrast against the moving light, not a flat colour.
 
+Round 3 of Smooth. The owner said, and this round changed:
+
+- the aurora's colours were muted, and the yellow one sickly. Each track now has a saturated palette of neighbouring hues. On a dark panel yellow turns olive, so that track uses oranges there. Dark light is dimmer than pale light, to keep secondary text at 4.5:1
+- Settings gains a third list of ordinary options beside Switches and Shortcuts. It is labelled General, because "Settings" inside Settings reads oddly. The owner asked for "Settings", so confirm the name
+- Terrain is liked, but must be a normal EQ fader chart and move more slowly, in time with the song if the tempo can be read. It is now five faders on a ±6 dB scale with the curve through them, and one ridge rolls back every quarter beat
+- the starting points on the Sound screen (As recorded, Warm, Speech, Late night) must change before the build. Not yet decided what to
+- the edge of the Hand over to iPhone button was fussy. It now has one edge, with the sheen on the face
+- a small glowing green lamp beside Connected. Amber and quicker while connecting or reconnecting, absent when not connected
+- the island's open state used a blown-up crop of a render for its disc. It is now drawn
+
+Also fixed in the audit: the Listening chart and facts now sit on plates, so nothing small rests on the aurora; the drawn keyboard lines up with the cards; the three places at the foot of the panel are centred on thirds.
+
+The owner plans to scan the headphones with Polycam. Ask for a GLB with textures in `Frontends/Shared/`. Use it to re-render the hero, side and top images with `render.py`, and to correct the model's shape and colour.
+
 ## Possible features
 
 | Feature | Status |
@@ -107,6 +121,8 @@ Secondary text sits straight on the aurora, so check contrast against the moving
 | Now playing from Apple Music, with rolling text | Wanted. Prototype first |
 | Ripple mesh music visualiser | Parked |
 | Mac EQ, as Stage and Terrain | Prototyped. Needs Apple's audio taps (macOS 14.2 or later) |
+| Sound pictures in time with the song | Prototyped with sample tempos. Apple Music only gives a tempo when the track's own data has one, so count beats from the audio tap instead |
+| Ordinary settings: open at login, menu bar battery, appearance, warning level, retry time | Prototyped. The warning level and retry time are not wired to the sample states |
 | Listening stats | Prototyped. Counts this Mac only |
 | Time in Apple Podcasts | Should follow from which app is playing. Episode names have no official route |
 | Single-key switches while the panel is open | Prototyped |
@@ -117,6 +133,8 @@ Secondary text sits straight on the aurora, so check contrast against the moving
 ## Open questions
 
 - Stage or Terrain, or both?
+- What should the Sound starting points be?
+- "General" or "Settings" for the third list in Settings?
 - How does the Smooth design become a Mac app? It is React: either rebuild it in SwiftUI or show it in a web view.
 - Does the rendered headphone match the owner's pair, and what colour is it? It was modelled in black without reference photos.
 - Does the B&O app have a noise cancelling switch, and does `01` mean on?

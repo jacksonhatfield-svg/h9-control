@@ -42,7 +42,20 @@ export interface Settings {
   recovery: boolean;
 }
 
+/** The ordinary settings: a few choices, not switches. */
+export interface Options {
+  openAtLogin: boolean;
+  menuBarBattery: boolean;
+  appearance: "auto" | "light" | "dark";
+  /** Battery percentage the warning comes at. */
+  warnAt: 10 | 15 | 20;
+  /** Seconds of trying to reconnect before it stops. */
+  tryFor: 15 | 30 | 60;
+}
+
 interface Store {
+  options: Options;
+  setOption: <Key extends keyof Options>(key: Key, value: Options[Key]) => void;
   scene: SceneId;
   setScene: (scene: SceneId) => void;
   /** Headphones are there and answering. */
@@ -146,6 +159,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     aurora: true,
     recovery: true,
   });
+  const [options, setOptions] = useState<Options>({
+    appearance: "auto",
+    menuBarBattery: true,
+    openAtLogin: true,
+    tryFor: 30,
+    warnAt: 15,
+  });
   const [pairId, setPairId] = useState<PairId>(initial.pair);
   const [sounds, setSounds] = useState(SAVED_SOUND);
   const [comparing, setComparing] = useState(false);
@@ -221,10 +241,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [dark]);
   useLayoutEffect(() => {
     const { style } = document.documentElement;
-    style.setProperty("--art-hue", String(track.hue));
+    const [light, chroma, hue] = track.tint;
+    style.setProperty("--art-light", String(light));
+    style.setProperty("--art-chroma", String(chroma));
+    style.setProperty("--art-hue", String(hue));
     // No music on these headphones, no colour.
     style.setProperty("--art-colour", scene === "off" ? "0" : "1");
-  }, [track.hue, scene]);
+  }, [track.tint, scene]);
   useEffect(() => {
     const hash = `#${[scene, view !== "main" && view, view === "sound" && look === "terrain" && look, pairId === "airpods" && pairId, dark && "dark"].filter(Boolean).join("&")}`;
     try {
@@ -276,6 +299,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setVolume,
       settings,
       setSetting: (key, on) => setSettings((all) => ({ ...all, [key]: on })),
+      options,
+      setOption: (key, value) => {
+        setOptions((all) => ({ ...all, [key]: value }));
+        if (key === "appearance") {
+          setDark(value === "auto" ? window.matchMedia("(prefers-color-scheme: dark)").matches : value === "dark");
+        }
+      },
       pair,
       chooseHeadphones: (value) => {
         const next = HEADPHONES.find((option) => option.value === value);
@@ -318,6 +348,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       track,
       volume,
       settings,
+      options,
       pair,
       pairId,
       charge,

@@ -16,4 +16,4 @@ export const HERO = { airpods: pick("airpods-hero-small.webp"), h9: pick("h9-her
 /** Seen from above, for the middle of the Stage. */
 export const TOP = { airpods: pick("airpods-top-small.webp"), h9: pick("h9-top-small.webp") };
 /** What the island shows. */
-export const BADGE = { airpods: HERO.airpods, h9: pick("h9-side-small.webp") };
+export const BADGE = { airpods: HERO.airpods };

@@ -28,8 +28,8 @@ function Duration({ minutes }: { minutes: number }) {
   );
 }
 
-const FILL = ["bg-foreground", "bg-tint", "bg-foreground/40"] as const;
-const PLOT = 212;
+const FILL = ["bg-foreground", "bg-tint", "bg-tint/35"] as const;
+const PLOT = 196;
 
 /** A week on this Mac. Point at a day, or choose it, to see that day alone. */
 export function ListeningView() {
@@ -48,68 +48,70 @@ export function ListeningView() {
       <ViewHeader title="Listening" />
       <div className="mx-6 mt-5">
         <p className="text-muted-foreground text-xs">{day ? day.name : "Last seven days"}</p>
-        <MotionSwitch className="font-light text-3xl" preset="drum" scene={total}>
+        <MotionSwitch className="-ml-0.5 font-light text-3xl" preset="drum" scene={total}>
           <p>{total === 0 ? "Nothing" : <Duration minutes={total} />}</p>
         </MotionSwitch>
       </div>
 
-      <div className="mx-6 mt-5 flex gap-1" data-slot="week" onPointerLeave={() => setPointed(null)}>
-        {week.map((one, index) => {
-          const all = sum(one.minutes);
-          const faded = shown !== null && shown !== index;
-          return (
-            <button
-              aria-label={`${one.name}, ${all ? short(all) : "nothing"}`}
-              aria-pressed={chosen === index}
-              className="focus-ring flex flex-1 flex-col rounded-sm outline-none"
-              key={one.name}
-              onClick={() => setChosen(chosen === index ? null : index)}
-              onPointerEnter={(event) => event.pointerType !== "touch" && setPointed(index)}
-              type="button"
-            >
-              <span
-                className={cn("flex w-full flex-col-reverse items-center gap-0.5 transition-opacity", faded && "opacity-30")}
-                style={{ height: PLOT }}
+      {/* One plate: the week, then what it was made of. */}
+      <div className="mx-6 mt-4 rounded-xl bg-card shadow-plate">
+        <div className="flex justify-between px-4 pt-4" data-slot="week" onPointerLeave={() => setPointed(null)}>
+          {week.map((one, index) => {
+            const all = sum(one.minutes);
+            const faded = shown !== null && shown !== index;
+            return (
+              <button
+                aria-label={`${one.name}, ${all ? short(all) : "nothing"}`}
+                aria-pressed={chosen === index}
+                className="focus-ring flex w-9 flex-col rounded-sm outline-none"
+                key={one.name}
+                onClick={() => setChosen(chosen === index ? null : index)}
+                onPointerEnter={(event) => event.pointerType !== "touch" && setPointed(index)}
+                type="button"
               >
-                {all === 0 ? <span className="h-px w-7 bg-track" /> : null}
-                {one.minutes.map((value, source) =>
-                  value ? (
-                    <span
-                      className={cn("w-7 last:rounded-t-[3px]", FILL[source])}
-                      key={SOURCES[source]}
-                      style={{ height: (value / tallest) * (PLOT - 4) }}
-                    />
-                  ) : null
-                )}
-              </span>
-              <span
-                className={cn(
-                  "state-transition mx-auto flex h-8 items-center text-xs",
-                  shown === index ? "text-foreground" : "text-muted-foreground"
-                )}
-              >
-                {one.name === "Today" ? "Today" : one.short}
-              </span>
-            </button>
-          );
-        })}
+                <span
+                  className={cn("flex w-full flex-col-reverse gap-0.5 transition-opacity", faded && "opacity-30")}
+                  style={{ height: PLOT }}
+                >
+                  {all === 0 ? <span className="h-px w-full bg-input" /> : null}
+                  {one.minutes.map((value, source) =>
+                    value ? (
+                      <span
+                        className={cn("w-full first:rounded-b-[2px] last:rounded-t-[4px]", FILL[source])}
+                        key={SOURCES[source]}
+                        style={{ height: (value / tallest) * (PLOT - 4) }}
+                      />
+                    ) : null
+                  )}
+                </span>
+                <span
+                  className={cn(
+                    "state-transition flex h-9 items-center justify-center text-xs",
+                    shown === index ? "text-foreground" : "text-muted-foreground"
+                  )}
+                >
+                  {one.name === "Today" ? "Today" : one.short}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <dl data-slot="sources">
+          {SOURCES.map((source, index) => (
+            <div className="flex h-10 items-center border-border border-t px-4" key={source}>
+              <dt className="flex items-center gap-3">
+                <span aria-hidden="true" className={cn("size-2.5 rounded-[3px]", FILL[index])} />
+                {source}
+              </dt>
+              <dd className="ml-auto text-muted-foreground tabular-nums">{short(minutes[index] ?? 0)}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <dl className="mx-6 mt-3 rounded-xl bg-card shadow-plate" data-slot="sources">
-        {SOURCES.map((source, index) => (
-          <div className="flex h-10 items-center border-border px-4 not-first:border-t" key={source}>
-            <dt className="flex items-center gap-3">
-              <span aria-hidden="true" className={cn("size-2.5 rounded-[3px]", FILL[index])} />
-              {source}
-            </dt>
-            <dd className="ml-auto text-muted-foreground tabular-nums">{short(minutes[index] ?? 0)}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <dl className="mx-6 mt-4 grid grid-cols-2 gap-x-6" data-slot="facts">
+      <dl className="mx-6 mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl plate" data-slot="facts">
         {FACTS[pair.value].map(({ label, value }) => (
-          <div className="pt-2.5 pb-2" key={label}>
+          <div className="bg-card px-4 pt-2.5 pb-3" key={label}>
             <dt className="text-muted-foreground text-xs">{label}</dt>
             <dd className="mt-0.5">{value}</dd>
           </div>

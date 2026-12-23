@@ -47,10 +47,10 @@ export function MainView() {
           {action}
         </MotionSwitch>
       </PearlPress>
-      <nav aria-label="Panel" className="mx-6 mt-auto mb-3 flex justify-between" data-slot="places">
+      <nav aria-label="Panel" className="mx-6 mt-auto mb-3 grid grid-cols-3 justify-items-center" data-slot="places">
         {PLACES.map(({ label, view }) => (
           <button
-            className="focus-ring state-transition -mx-3 h-10 rounded-full px-3 text-muted-foreground outline-none hover:text-foreground"
+            className="focus-ring state-transition -mx-3 h-10 rounded-full px-3 text-muted-foreground outline-none first:justify-self-start last:justify-self-end hover:text-foreground"
             key={view}
             onClick={() => setView(view)}
             type="button"

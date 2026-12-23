@@ -19,10 +19,14 @@ export interface Track {
   /** Seconds. */
   length: number;
   start: number;
-  /** oklch hue of the artwork, the only colour the interface borrows. */
-  hue: number;
-  /** The island's light when this track is on: three #rrggbb. */
+  /** The colour the interface borrows from the artwork: oklch lightness, chroma and hue, on a pale panel. */
+  tint: readonly [number, number, number];
+  /** The aurora and the island's light: three #rrggbb, neighbours of the artwork's colour. */
   light: readonly [string, string, string];
+  /** The same on a dark panel, where a yellow light would turn olive. */
+  night?: readonly [string, string, string];
+  /** Beats a minute. A sample value: the app would read it from the track, or count it. */
+  bpm: number;
 }
 
 export const TRACKS: readonly Track[] = [
@@ -33,8 +37,9 @@ export const TRACKS: readonly Track[] = [
     album: "Philharmonics",
     length: 225,
     start: 72,
-    hue: 165,
-    light: ["#3f7d6a", "#8fb8a8", "#e8e2d4"],
+    tint: [0.62, 0.13, 165],
+    light: ["#0fcf8e", "#1fd3c2", "#5cc2ff"],
+    bpm: 72,
   },
   {
     id: "moan",
@@ -43,8 +48,9 @@ export const TRACKS: readonly Track[] = [
     album: "The Last Resort",
     length: 422,
     start: 138,
-    hue: 36,
-    light: ["#a84a36", "#d9a08f", "#ece4da"],
+    tint: [0.63, 0.2, 31],
+    light: ["#ff5436", "#ff3f86", "#ff9d3a"],
+    bpm: 120,
   },
   {
     id: "bakerman",
@@ -53,8 +59,10 @@ export const TRACKS: readonly Track[] = [
     album: "Hole in the Sky",
     length: 281,
     start: 41,
-    hue: 82,
-    light: ["#a9822c", "#dcc285", "#efe8d8"],
+    tint: [0.72, 0.16, 66],
+    light: ["#ffa51f", "#ff6f3c", "#ffd23f"],
+    night: ["#ff8a1f", "#ff5a3c", "#ffb347"],
+    bpm: 108,
   },
 ];
 

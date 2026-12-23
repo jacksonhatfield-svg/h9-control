@@ -22,20 +22,12 @@ function Pill({ figure, low, text }: { figure?: ReactNode; low?: boolean; text: 
 
 function Detail({ figure, low, note, pair, title }: { figure?: ReactNode; low?: boolean; note: string; pair: PairId; title: string }) {
   return (
-    <span className="flex w-[304px] max-w-[calc(100vw-2.5rem)] items-center gap-3.5 py-3 pr-4 pl-3 text-left">
-      <span className="relative size-12 shrink-0 overflow-hidden rounded-full">
-        {/* The ear cup, cropped to its disc; or both AirPods. */}
-        <img
-          alt=""
-          className={
-            pair === "h9"
-              ? "absolute -top-[90px] left-1/2 w-[63px] max-w-none -translate-x-1/2 brightness-[2.2]"
-              : "absolute inset-0 size-full object-contain"
-          }
-          draggable={false}
-          src={BADGE[pair]}
-        />
-      </span>
+    <span className="flex w-[304px] max-w-[calc(100vw-2.5rem)] items-center gap-3.5 px-3.5 py-3 text-left">
+      {pair === "h9" ? (
+        <span className="spun island-disc size-11 shrink-0 rounded-full" />
+      ) : (
+        <img alt="" className="size-11 shrink-0 object-contain" draggable={false} src={BADGE[pair]} />
+      )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm">{title}</span>
         <span className="text-muted-foreground text-xs">{note}</span>

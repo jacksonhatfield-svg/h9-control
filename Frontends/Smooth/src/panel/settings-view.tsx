@@ -14,7 +14,74 @@ import { ViewHeader } from "./view-header";
 const LISTS = [
   { label: "Switches", value: "switches" },
   { label: "Shortcuts", value: "shortcuts" },
+  { label: "General", value: "general" },
 ] as const;
+
+/** An ordinary switch, for the settings that have no key. */
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      aria-checked={on}
+      aria-label={label}
+      className={cn(
+        "focus-ring relative h-[18px] w-[30px] rounded-full outline-none transition-colors",
+        on ? "bg-foreground" : "bg-input"
+      )}
+      onClick={() => onChange(!on)}
+      role="switch"
+      type="button"
+    >
+      <span
+        className={cn(
+          "absolute top-0.5 left-0.5 size-[14px] rounded-full bg-card shadow-[0_1px_2px_oklch(0_0_0/0.3)] transition-transform",
+          on && "translate-x-3"
+        )}
+      />
+    </button>
+  );
+}
+
+/** One of a few values, side by side. */
+function Pick<Value extends string | number>({
+  label,
+  onChange,
+  options,
+  value,
+}: {
+  label: string;
+  onChange: (value: Value) => void;
+  options: readonly { label: string; value: Value }[];
+  value: Value;
+}) {
+  return (
+    <span aria-label={label} className="-mr-2 flex" role="radiogroup">
+      {options.map((option) => (
+        <button
+          aria-checked={option.value === value}
+          className={cn(
+            "focus-ring state-transition h-6 rounded-full px-2 tabular-nums outline-none",
+            option.value === value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+          )}
+          key={option.value}
+          onClick={() => onChange(option.value)}
+          role="radio"
+          type="button"
+        >
+          {option.label}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+function Option({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <div className="flex h-9 w-full items-center justify-between bg-card px-4" data-slot="option">
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
 
 function State({ on }: { on: boolean }) {
   return (
@@ -60,13 +127,85 @@ function Row({
 }
 
 export function SettingsView({ held }: { held: string | null }) {
-  const { chooseHeadphones, pair, setSetting, settings } = useStore();
+  const { chooseHeadphones, options, pair, setOption, setSetting, settings } = useStore();
   const [list, setList] = useState<(typeof LISTS)[number]["value"]>("switches");
   const [pointed, setPointed] = useState<string | null>(null);
   const lit = held ?? pointed;
 
+  const general = [
+    {
+      element: (
+        <Option label="Open at login">
+          <Toggle label="Open at login" on={options.openAtLogin} onChange={(on) => setOption("openAtLogin", on)} />
+        </Option>
+      ),
+      id: "login",
+    },
+    {
+      element: (
+        <Option label="Battery in the menu bar">
+          <Toggle label="Battery in the menu bar" on={options.menuBarBattery} onChange={(on) => setOption("menuBarBattery", on)} />
+        </Option>
+      ),
+      id: "menu-bar",
+    },
+    {
+      element: (
+        <Option label="Appearance">
+          <Pick
+            label="Appearance"
+            onChange={(value) => setOption("appearance", value)}
+            options={[
+              { label: "Auto", value: "auto" },
+              { label: "Light", value: "light" },
+              { label: "Dark", value: "dark" },
+            ]}
+            value={options.appearance}
+          />
+        </Option>
+      ),
+      id: "appearance",
+    },
+    {
+      element: (
+        <Option label="Warn when battery reaches">
+          <Pick
+            label="Warn when battery reaches"
+            onChange={(value) => setOption("warnAt", value)}
+            options={([10, 15, 20] as const).map((value) => ({ label: `${value}%`, value }))}
+            value={options.warnAt}
+          />
+        </Option>
+      ),
+      id: "warn",
+    },
+    {
+      element: (
+        <Option label="Stop reconnecting after">
+          <Pick
+            label="Stop reconnecting after"
+            onChange={(value) => setOption("tryFor", value)}
+            options={([15, 30, 60] as const).map((value) => ({ label: `${value} s`, value }))}
+            value={options.tryFor}
+          />
+        </Option>
+      ),
+      id: "try",
+    },
+    {
+      element: (
+        <Option label="Firmware">
+          <span className="text-muted-foreground tabular-nums">{pair.value === "h9" ? "5.0.1" : "6F21"}</span>
+        </Option>
+      ),
+      id: "firmware",
+    },
+  ];
+
   const rows =
-    list === "switches"
+    list === "general"
+      ? general
+      : list === "switches"
       ? SWITCHES.map(({ key, label, setting }) => ({
           element: (
             <Row keys={key} lit={lit === key} on={settings[setting]} onClick={() => setSetting(setting, !settings[setting])}>

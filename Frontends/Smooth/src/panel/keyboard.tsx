@@ -4,6 +4,8 @@ import { SWITCHES } from "../data/keys";
 import { useStore } from "../data/store";
 
 const ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM,"];
+/** Ten keys and nine gaps fill the top row exactly, so it lines up with the cards. */
+const GAP = "calc((100% - 320px) / 9)";
 const DOES = new Set(["S", "H", "L", ","]);
 
 /**
@@ -59,12 +61,12 @@ export function Keyboard({ held, onPoint }: { held: string | null; onPoint: (key
   return (
     <div aria-hidden="true" className="flex flex-col gap-[7px]" data-slot="keyboard" onPointerLeave={() => onPoint(null)}>
       {ROWS.map((row, index) => (
-        <div className="flex gap-[5px]" key={row} style={{ paddingLeft: [0, 9, 26][index] }}>
+        <div className="flex" key={row} style={{ gap: GAP, paddingLeft: [0, 9, 26][index] }}>
           {[...row].map((name) => key(name))}
         </div>
       ))}
-      <div className="flex gap-[5px]" style={{ paddingLeft: 63 }}>
-        {key("Space", "w-[156px]")}
+      <div className="flex" style={{ gap: GAP, paddingLeft: 63 }}>
+        {key("Space", "flex-1")}
         {["←", "↑", "↓", "→"].map((name) => key(name))}
       </div>
     </div>

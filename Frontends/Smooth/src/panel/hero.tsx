@@ -48,7 +48,16 @@ export function Hero() {
           </h1>
         </div>
         <MotionSwitch data-slot="hero-status" preset="status" scene={status + detail}>
-          <p>{status}</p>
+          <p className="flex items-center gap-2">
+            {scene === "off" ? null : (
+              <span
+                aria-hidden="true"
+                className={cn("lamp", !connected && "[--lamp-beat:1.1s] [--lamp-colour:var(--lamp-wait)]")}
+                data-slot="lamp"
+              />
+            )}
+            {status}
+          </p>
           <p className="h-4 text-muted-foreground text-xs">{detail}</p>
         </MotionSwitch>
       </div>

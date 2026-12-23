@@ -8,7 +8,7 @@ Open `preview.html`. It is one file and works offline.
 
 The list at the bottom left switches states and isn't part of the product. "Swipe the ear cup" stands in for the gesture that changes noise cancelling. Hover the black island to open it. Sound, Listening and Settings are along the bottom of the panel.
 
-These keys work while the panel is open: Space plays and pauses, the arrows skip and change the volume, H is the main button, S and L open Sound and Listening, and a comma opens Settings. Settings draws the rest. On the Sound screen, hold C to hear the music as recorded.
+These keys work while the panel is open: Space plays and pauses, the arrows skip and change the volume, H is the main button, S and L open Sound and Listening, and a comma opens Settings. Settings draws the rest, and its General list holds the ordinary options. On the Sound screen, hold C to hear the music as recorded.
 
 You can link to a state: `preview.html#paused`. The states are `playing`, `paused`, `connecting`, `reconnecting`, `off` and `low`. Add `&sound`, `&sound&terrain`, `&listening` or `&settings` for a screen, `&airpods` for the other pair, `&dark` or `&light`, and `&moan` or `&bakerman` for another track.
 
@@ -23,7 +23,7 @@ npm run build    # checks types, then rewrites preview.html
 | To change | Edit |
 | --- | --- |
 | Colour, type sizes, shadows, materials | `src/styles.css` |
-| Words, tracks, sample values | `src/data/sample.ts` |
+| Words, tracks, their colours and tempos, sample values | `src/data/sample.ts` |
 | What each state does | `src/data/store.tsx` |
 | Which key does what | `src/data/keys.ts` |
 | The panel | `src/panel/` |

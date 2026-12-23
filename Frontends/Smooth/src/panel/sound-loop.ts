@@ -3,19 +3,21 @@ import { useEffect, useRef } from "react";
 import { AS_RECORDED } from "../data/sample";
 import { useStore } from "../data/store";
 
-const BPM = 96;
-
-/** Stand-in for the live signal: how loud each part is at a moment, 0 to 1. */
-export function levelsAt(time: number): number[] {
-  const beat = (time * BPM) / 60;
+/**
+ * Stand-in for the live signal: how loud each part is at a moment, 0 to 1.
+ * Everything keeps time with the track, so a slow song moves slowly.
+ */
+export function levelsAt(time: number, bpm: number): number[] {
+  const beat = (time * bpm) / 60;
   const since = (every: number, offset = 0) => (((beat + offset) % every) + every) % every;
-  const drift = (rate: number, phase: number) => 0.5 + 0.5 * Math.sin(time * rate + phase);
+  /** A slow swell, `bars` long. */
+  const swell = (bars: number, phase: number) => 0.5 + 0.5 * Math.sin((beat / (4 * bars)) * 2 * Math.PI + phase);
   return [
-    Math.exp(-4.5 * since(1)) * (since(4) < 1 ? 1 : 0.8),
-    0.35 + 0.4 * Math.exp(-2.2 * since(1, 0.5)) + 0.2 * drift(1.1, 0),
-    0.2 + 0.65 * drift(2.3, 1) * drift(0.7, 2) + 0.12 * drift(9, 0),
-    0.3 + 0.45 * drift(0.9, 4) * drift(1.7, 1),
-    0.15 + 0.6 * Math.exp(-7 * since(0.5, 0.25)),
+    Math.exp(-2.4 * since(1)) * (since(4) < 1 ? 1 : 0.72),
+    0.3 + 0.42 * Math.exp(-1.3 * since(2, 0.5)) + 0.2 * swell(2, 0),
+    0.2 + 0.7 * swell(2, 1) * swell(5, 2),
+    0.28 + 0.5 * swell(4, 4) * swell(3, 1),
+    0.14 + 0.5 * Math.exp(-3.2 * since(1, 0.5)),
   ];
 }
 
@@ -25,6 +27,8 @@ export interface Frame {
   /** How awake the music is: 1 playing, 0 at rest. */
   energy: number;
   time: number;
+  /** Beats a minute of the track that is on. */
+  bpm: number;
 }
 
 /**
@@ -32,7 +36,7 @@ export interface Frame {
  * towards their target, so a starting point or Compare glides instead of jumping.
  */
 export function useSoundLoop(draw: (frame: Frame) => void) {
-  const { comparing, connected, playing, sound } = useStore();
+  const { comparing, connected, playing, sound, track } = useStore();
   const reduce = useReducedMotion();
   const drawing = useRef(draw);
   drawing.current = draw;
@@ -41,7 +45,8 @@ export function useSoundLoop(draw: (frame: Frame) => void) {
   const awake = playing && connected && !reduce;
 
   useEffect(() => {
-    frame.current ??= { energy: awake ? 1 : 0, sound: [...goal], time: 12 };
+    frame.current ??= { bpm: track.bpm, energy: awake ? 1 : 0, sound: [...goal], time: 12 };
+    frame.current.bpm = track.bpm;
     const now = frame.current;
     let request = 0;
     let last = performance.now();
@@ -66,5 +71,5 @@ export function useSoundLoop(draw: (frame: Frame) => void) {
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [awake, goal, reduce]);
+  }, [awake, goal, reduce, track.bpm]);
 }
